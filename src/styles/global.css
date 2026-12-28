@@ -63,3 +63,6 @@ details summary:after{color:#79561b}
 @media(max-width:720px){.nav{gap:10px}.menu.open{box-shadow:0 12px 18px #00000012}.hero .portrait.has-photo{min-height:305px}}
 .header .logo-light{display:block}.contact .contact-form{background:#fff;color:var(--navy);padding:31px;display:grid;gap:13px}
 @media(max-width:720px){.contact .contact-form{padding:22px}}
+
+/* Inline approved vector brand assets keep the staging brand independent of external SVG MIME handling. */
+.logo svg,.brand-footer svg,.monogram svg{display:block;width:100%;height:auto}.logo,.brand-footer{display:block}.monogram{display:block}

@@ -1,5 +1,5 @@
 ---
-import '../styles/global.css';
+import globalCss from '../styles/global.css?raw';
 interface Props { title: string; description?: string }
 const {title, description = 'עו״ד זיוית כהן — ייצוג וליווי יחידים בחדלות פירעון ושיקום כלכלי, הסדרי חוב והוצאה לפועל.'} = Astro.props;
 ---
@@ -13,6 +13,7 @@ const {title, description = 'עו״ד זיוית כהן — ייצוג וליו�
     <meta name="theme-color" content="#082449" />
     <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
     <title>{title}</title>
+    <style is:inline set:html={globalCss}></style>
   </head>
   <body>
     <slot />

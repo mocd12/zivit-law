@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import TrustIcon from '../components/TrustIcon.astro';
+import monogram from '../../public/brand/monogram.svg?raw';
 import { services, steps, faq, trust } from '../content/site';
 ---
 <BaseLayout title="זיוית כהן | חדלות פירעון ושיקום כלכלי">
@@ -59,7 +60,7 @@ import { services, steps, faq, trust } from '../content/site';
     </section>
     <section class="section about" id="about" aria-labelledby="about-title">
       <div class="wrap">
-        <figure class="portrait"><img class="monogram" src="/brand/monogram.svg" alt="" width="122" height="82" loading="lazy" /><figcaption class="photo-note">תמונה מקצועית של זיוית תתווסף כאן</figcaption></figure>
+        <figure class="portrait"><span class="monogram" aria-hidden="true" set:html={monogram} /><figcaption class="photo-note">תמונה מקצועית של זיוית תתווסף כאן</figcaption></figure>
         <div>
           <div class="eyebrow">אודות</div><h2 id="about-title">עו״ד זיוית כהן</h2>
           <p>עו״ד זיוית כהן עוסקת בייצוג יחידים המתמודדים עם חובות. במשך שמונה שנים עסקה בייצוג נאמן בהליכי חדלות פירעון. ניסיון זה מעניק לה היכרות עם ההליך גם מנקודת מבטו של הנאמן.</p>
