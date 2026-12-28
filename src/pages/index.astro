@@ -53,8 +53,13 @@ import { services, steps, faq, trust } from '../content/site';
     <section class="section journey" id="journey" aria-labelledby="journey-title">
       <div class="wrap">
         <div class="section-head"><div><h2 id="journey-title">איך מתחילים?</h2></div><p>תהליך העבודה עם המשרד, משיחת ההיכרות ועד לייצוג המשפטי.</p></div>
-        <ol class="steps" style="list-style:none;padding:0;">
-          {steps.map(({title, text}, i) => <li class="step"><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{title}</h3><p>{text}</p></li>)}
+        <ol class="steps" role="list">
+          {steps.map(({title, text}, i) => (
+            <li class="step">
+              <span class="step-marker" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <div class="step-copy"><h3>{title}</h3><p>{text}</p></div>
+            </li>
+          ))}
         </ol>
       </div>
     </section>
@@ -84,14 +89,20 @@ import { services, steps, faq, trust } from '../content/site';
           <div class="channels" aria-label="ערוצי פנייה מתוכננים"><span class="channel">טלפון</span><span class="channel" lang="en" dir="ltr">WhatsApp</span><span class="channel">דוא״ל</span></div>
           <p class="preview-note">פרטי ההתקשרות יתווספו לפני ההשקה.</p>
         </div>
-        <div class="contact-form" role="group" aria-label="המחשת טופס פנייה">
-          <h3>השארת פרטים</h3>
-          <fieldset disabled>
-            <label for="contact-name">שם מלא</label><input id="contact-name" autocomplete="name" placeholder="שם מלא" disabled />
-            <label for="contact-phone">טלפון</label><input id="contact-phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="מספר טלפון" disabled />
-            <button type="button" class="btn btn-navy" disabled>שליחת פנייה</button>
+        <div class="contact-form" role="group" aria-labelledby="contact-form-title">
+          <div class="contact-form-heading"><h3 id="contact-form-title">השארת פרטים</h3><p>שם ומספר טלפון יספיקו לפנייה ראשונית.</p></div>
+          <fieldset disabled aria-describedby="contact-preview-note">
+            <div class="contact-field">
+              <label for="contact-name">שם מלא</label>
+              <input id="contact-name" autocomplete="name" placeholder="שם פרטי ומשפחה" disabled />
+            </div>
+            <div class="contact-field">
+              <label for="contact-phone">טלפון</label>
+              <input id="contact-phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="05X-XXXXXXX" disabled />
+            </div>
+            <button type="button" class="btn btn-navy" disabled>שליחת פנייה <span aria-hidden="true">←</span></button>
           </fieldset>
-          <small>סקיצה בלבד — הטופס אינו אוסף או שולח מידע.</small>
+          <small id="contact-preview-note">סביבת בדיקה — הטופס אינו פעיל ואינו אוסף פרטים.</small>
         </div>
       </div>
     </section>
