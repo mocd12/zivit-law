@@ -1,10 +1,12 @@
-# Zivit Law — website bootstrap
+# Zivit Law — A2 staging website
 
-This repository contains an Astro static one-pager infrastructure. The initial page is a non-publication placeholder and not approved website content.
+Static Astro one-pager in Hebrew (RTL), based on the selected Option A2 design.
+The site is a **publicly reachable staging preview**, not an approved launch.
+Copy is still subject to Zivit's professional approval. The illustrative office
+image must be replaced with an approved portrait. Contact information is not
+configured; the disabled contact mockup cannot collect or transmit any data.
 
-## Local development
-
-Use Node 24 LTS and npm.
+## Local development (Node 24)
 - `npm ci`
 - `npm run dev`
 - `npm run check`
@@ -12,9 +14,11 @@ Use Node 24 LTS and npm.
 - `npm run preview`
 - `npm run cf:dev` (after building)
 
-## Cloudflare Workers Builds
+Copy lives in `src/content/site.ts`; the page and reusable components live in
+`src/pages`, `src/components`, and `src/layouts`. Styles and static assets are
+separate. No analytics, external scripts, custom fonts or backend are enabled.
 
-Connect the private GitHub repository through the Cloudflare dashboard. Select only this repository in the GitHub App permissions.
+## Cloudflare Workers Builds
 
 | Setting | Value |
 |---|---|
@@ -24,11 +28,13 @@ Connect the private GitHub repository through the Cloudflare dashboard. Select o
 | Node build variable | NODE_VERSION=24 |
 | Build command | npm run build |
 | Deploy command | npx wrangler deploy |
-| Preview builds | enabled |
-| Preview command | npx wrangler preview |
 
-Wrangler serves `dist/` as static assets. No Worker script or paid plan is required for the initial site.
+Wrangler serves `dist/` as static assets. The existing GitHub integration
+deploys when main changes. The repository is public; never commit secrets,
+customer records or personal documents.
 
-PR previews and workers.dev URLs may be publicly reachable. Never add client information or secrets. Both robots.txt and the document metadata prevent normal indexing but do not provide access control. Remove the production indexing blocks only when the site is approved, and protect or disable previews separately.
-
-Use branches and PRs for subsequent changes. Do not commit secrets or personal data.
+`robots.txt`, the document meta tag and `_headers` request no indexing. They
+are **not access control**. Remove indexing blocks only after final launch
+approval. Before launch: approve all text and assets, configure actual contact
+details and secure server-side form delivery, complete privacy/accessibility
+review, connect a custom domain, and test all features on desktop and mobile.

@@ -1,0 +1,20 @@
+---
+import '../styles/global.css';
+interface Props { title: string; description?: string }
+const {title, description = 'עו״ד זיוית כהן — ייצוג וליווי יחידים בחדלות פירעון ושיקום כלכלי, הסדרי חוב והוצאה לפועל.'} = Astro.props;
+---
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#082449" />
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

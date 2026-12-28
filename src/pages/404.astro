@@ -1,18 +1,10 @@
 ---
-import '../styles/global.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<!doctype html>
-<html lang="he" dir="rtl">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>העמוד לא נמצא</title>
-  </head>
-  <body>
-    <main>
-      <h1>העמוד לא נמצא</h1>
-      <p><a href="/">חזרה לדף הראשי</a></p>
-    </main>
-  </body>
-</html>
+<BaseLayout title="העמוד לא נמצא | זיוית כהן">
+  <main class="not-found">
+    <h1>העמוד לא נמצא</h1>
+    <p>ייתכן שהכתובת השתנתה או שהעמוד אינו קיים.</p>
+    <a class="btn btn-navy" href="/">חזרה לדף הבית</a>
+  </main>
+</BaseLayout>

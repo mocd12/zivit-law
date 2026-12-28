@@ -1,20 +1,99 @@
 ---
-import '../styles/global.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import TrustIcon from '../components/TrustIcon.astro';
+import { services, steps, faq, trust } from '../content/site';
 ---
-<!doctype html>
-<html lang="he" dir="rtl">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>סביבת בדיקה</title>
-  </head>
-  <body>
-    <main>
-      <h1>סביבת בדיקה</h1>
-      <p>תשתית האתר פועלת. האתר עדיין נמצא בשלבי הקמה.</p>
-      <p>בדיקת פריסה אוטומטית — 02</p>
-    </main>
-  </body>
-</html>
-
+<BaseLayout title="זיוית כהן | חדלות פירעון ושיקום כלכלי">
+  <SiteHeader />
+  <main id="top" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">חדלות פירעון ושיקום כלכלי</div>
+          <h1 id="hero-title">ליווי משפטי. <span>אופק כלכלי חדש.</span></h1>
+          <p>ייצוג וליווי משפטי ליחידים המתמודדים עם חובות, בהליכי חדלות פירעון, הסדרי חוב והוצאה לפועל.</p>
+          <div class="actions">
+            <a class="btn btn-gold" href="#contact">לתיאום פגישת ייעוץ</a>
+            <a class="btn btn-ghost" href="#contact">דרכי פנייה</a>
+          </div>
+        </div>
+        <figure class="portrait has-photo">
+          <img class="hero-photo" src="/images/office-placeholder.webp" alt="" width="1000" height="1250" fetchpriority="high" decoding="async" />
+          <figcaption class="photo-note">תמונת אווירה להמחשה · כאן ישולב פורטרט זיוית</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="trust" aria-label="ערכי המשרד">
+      <div class="wrap">
+        {trust.map(({title, text, icon}) => (
+          <div class="trust-item">
+            <TrustIcon name={icon} />
+            <div><strong>{title}</strong><small>{text}</small></div>
+          </div>
+        ))}
+      </div>
+    </section>
+    <section class="section intro" aria-labelledby="intro-title">
+      <div class="wrap">
+        <div><h2 id="intro-title">יש יותר מדרך אחת להתמודד עם חובות.</h2></div>
+        <p>כאשר מתקשים לעמוד בתשלומים, חשוב להבין את מצב החובות ואת האפשרויות המשפטיות. בהתאם לנסיבות, ניתן לבחון הסדר חוב, טיפול בתיקי הוצאה לפועל או פתיחת הליך חדלות פירעון.</p>
+      </div>
+    </section>
+    <section class="section services" id="services" aria-labelledby="services-title">
+      <div class="wrap">
+        <div class="section-head"><div><h2 id="services-title">תחומי עיסוק</h2></div><p>ייעוץ וייצוג לפני פתיחת הליך ובמהלכו.</p></div>
+        <div class="service-grid">
+          {services.map(({title, text}) => <article class="service"><span class="rule" aria-hidden="true"></span><h3>{title}</h3><p>{text}</p></article>)}
+        </div>
+      </div>
+    </section>
+    <section class="section journey" id="journey" aria-labelledby="journey-title">
+      <div class="wrap">
+        <div class="section-head"><div><h2 id="journey-title">איך מתחילים?</h2></div><p>תהליך העבודה עם המשרד, משיחת ההיכרות ועד לייצוג המשפטי.</p></div>
+        <ol class="steps" style="list-style:none;padding:0;">
+          {steps.map(({title, text}, i) => <li class="step"><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{title}</h3><p>{text}</p></li>)}
+        </ol>
+      </div>
+    </section>
+    <section class="section about" id="about" aria-labelledby="about-title">
+      <div class="wrap">
+        <figure class="portrait"><img class="monogram" src="/brand/monogram.svg" alt="" width="122" height="82" loading="lazy" /><figcaption class="photo-note">תמונה מקצועית של זיוית תתווסף כאן</figcaption></figure>
+        <div>
+          <div class="eyebrow">אודות</div><h2 id="about-title">עו״ד זיוית כהן</h2>
+          <p>עו״ד זיוית כהן עוסקת בייצוג יחידים המתמודדים עם חובות. במשך שמונה שנים עסקה בייצוג נאמן בהליכי חדלות פירעון. ניסיון זה מעניק לה היכרות עם ההליך גם מנקודת מבטו של הנאמן.</p>
+          <a class="btn btn-gold" href="#contact">לתיאום פגישת ייעוץ</a>
+        </div>
+      </div>
+    </section>
+    <section class="section faq" id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <div><h2 id="faq-title">שאלות נפוצות</h2></div>
+        <div class="faq-list">
+          {faq.map(({question, answer}) => <details><summary>{question}</summary><p>{answer}</p></details>)}
+        </div>
+      </div>
+    </section>
+    <section class="section contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap">
+        <div>
+          <h2 id="contact-title">לתיאום פגישת ייעוץ</h2>
+          <p>המשרד מלווה יחידים מכל הארץ. בחרו את דרך הפנייה הנוחה לכם.</p>
+          <div class="channels" aria-label="ערוצי פנייה מתוכננים"><span class="channel">טלפון</span><span class="channel" lang="en" dir="ltr">WhatsApp</span><span class="channel">דוא״ל</span></div>
+          <p class="preview-note">פרטי ההתקשרות יתווספו לפני ההשקה.</p>
+        </div>
+        <div class="contact-form" role="group" aria-label="המחשת טופס פנייה">
+          <h3>השארת פרטים</h3>
+          <fieldset disabled>
+            <label for="contact-name">שם מלא</label><input id="contact-name" autocomplete="name" placeholder="שם מלא" disabled />
+            <label for="contact-phone">טלפון</label><input id="contact-phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="מספר טלפון" disabled />
+            <button type="button" class="btn btn-navy" disabled>שליחת פנייה</button>
+          </fieldset>
+          <small>סקיצה בלבד — הטופס אינו אוסף או שולח מידע.</small>
+        </div>
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>
