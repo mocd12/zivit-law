@@ -3,8 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import TrustIcon from '../components/TrustIcon.astro';
+import ContactIcon from '../components/ContactIcon.astro';
 import monogram from '../../public/brand/monogram.svg?raw';
-import { services, steps, faq, trust } from '../content/site';
+import { services, steps, faq, trust, contact } from '../content/site';
 ---
 <BaseLayout title="זיוית כהן | חדלות פירעון ושיקום כלכלי">
   <SiteHeader />
@@ -15,9 +16,9 @@ import { services, steps, faq, trust } from '../content/site';
           <div class="eyebrow">חדלות פירעון ושיקום כלכלי</div>
           <h1 id="hero-title">ליווי משפטי. <span>אופק כלכלי חדש.</span></h1>
           <p>ייצוג וליווי משפטי ליחידים המתמודדים עם חובות, בהליכי חדלות פירעון, הסדרי חוב והוצאה לפועל.</p>
-          <div class="actions">
-            <a class="btn btn-gold" href="#contact">לתיאום פגישת ייעוץ</a>
-            <a class="btn btn-ghost" href="#contact">דרכי פנייה</a>
+          <div class="actions consultation-actions">
+            <a class="btn btn-navy consultation-cta" href={contact.whatsapp}><ContactIcon name="whatsapp" />לתיאום שיחת ייעוץ ראשונית</a>
+            <small class="cta-caption">שיחה ראשונית ללא עלות</small>
           </div>
         </div>
         <figure class="portrait has-photo">
@@ -52,7 +53,7 @@ import { services, steps, faq, trust } from '../content/site';
     </section>
     <section class="section journey" id="journey" aria-labelledby="journey-title">
       <div class="wrap">
-        <div class="section-head"><div><h2 id="journey-title">איך מתחילים?</h2></div><p>תהליך העבודה עם המשרד, משיחת ההיכרות ועד לייצוג המשפטי.</p></div>
+        <div class="section-head"><div><h2 id="journey-title">איך מתחילים?</h2></div><p>ארבעה שלבים, משיחת ההיכרות ועד לליווי המשפטי.</p></div>
         <ol class="steps" role="list">
           {steps.map(({title, text}, i) => (
             <li class="step">
@@ -68,8 +69,14 @@ import { services, steps, faq, trust } from '../content/site';
         <figure class="portrait"><span class="monogram" aria-hidden="true" set:html={monogram} /><figcaption class="photo-note">תמונה מקצועית של זיוית תתווסף כאן</figcaption></figure>
         <div>
           <div class="eyebrow">אודות</div><h2 id="about-title">עו״ד זיוית כהן</h2>
-          <p>עו״ד זיוית כהן עוסקת בייצוג יחידים המתמודדים עם חובות. במשך שמונה שנים עסקה בייצוג נאמן בהליכי חדלות פירעון. ניסיון זה מעניק לה היכרות עם ההליך גם מנקודת מבטו של הנאמן.</p>
-          <a class="btn btn-gold" href="#contact">לתיאום פגישת ייעוץ</a>
+          <p>עו״ד זיוית כהן עוסקת בייצוג וליווי משפטי של יחידים המתמודדים עם חובות.</p>
+          <p>במשך שמונה שנים עבדה במשרד נאמן בתחום חדלות הפירעון, שם עסקה בליווי הליכים ובהופעה בדיונים בבתי המשפט. עבודתה הקנתה לה הבנה מעמיקה של ההליך גם מנקודת מבטו של הנאמן.</p>
+          <p>כיום היא מביאה את ניסיונה המקצועי לייצוג חייבים, תוך שילוב של ראייה רחבה, חשיבה משפטית וליווי אישי המותאם לנסיבותיו של כל לקוח.</p>
+          <ul class="credentials" role="list">
+            <li><ContactIcon name="education" /><span>בעלת תואר ראשון במשפטים (LL.B.), המכללה האקדמית נתניה, 2017</span></li>
+            <li><ContactIcon name="scale" /><span>עורכת דין משנת 2019</span></li>
+          </ul>
+          <a class="btn btn-navy consultation-cta" href={contact.whatsapp}><ContactIcon name="whatsapp" />לתיאום שיחת ייעוץ ראשונית</a>
         </div>
       </div>
     </section>
@@ -84,23 +91,33 @@ import { services, steps, faq, trust } from '../content/site';
     <section class="section contact" id="contact" aria-labelledby="contact-title">
       <div class="wrap">
         <div>
-          <h2 id="contact-title">לתיאום פגישת ייעוץ</h2>
-          <p>המשרד מלווה יחידים מכל הארץ. בחרו את דרך הפנייה הנוחה לכם.</p>
-          <div class="channels" aria-label="ערוצי פנייה מתוכננים"><span class="channel">טלפון</span><span class="channel" lang="en" dir="ltr">WhatsApp</span><span class="channel">דוא״ל</span></div>
-          <p class="preview-note">פרטי ההתקשרות יתווספו לפני ההשקה.</p>
+          <h2 id="contact-title">מתחילים בשיחה.</h2>
+          <p>שיחת היכרות ראשונית מאפשרת להבין את המצב ולבחון את הצעד הבא.</p>
+          <strong class="contact-offer">שיחת ייעוץ ראשונית ללא עלות</strong>
+          <div class="channels" aria-label="דרכי פנייה">
+            <a class="channel" href={contact.tel}><ContactIcon name="phone" /><span>טלפון</span></a>
+            <a class="channel" href={contact.whatsapp}><ContactIcon name="whatsapp" /><span lang="en" dir="ltr">WhatsApp</span></a>
+            <a class="channel" href={`mailto:${contact.email}`}><ContactIcon name="email" /><span>דוא״ל</span></a>
+          </div>
+          <div class="contact-details">
+            <a href={contact.tel}><bdi>{contact.phone}</bdi></a>
+            <a href={`mailto:${contact.email}`}><bdi>{contact.email}</bdi></a>
+          </div>
+          <p class="consultation-note">פגישת ייעוץ משפטי בתשלום.</p>
+          <p class="consultation-note">ליווי וייצוג משפטי ליחידים מכל הארץ.</p>
         </div>
         <div class="contact-form" role="group" aria-labelledby="contact-form-title">
-          <div class="contact-form-heading"><h3 id="contact-form-title">השארת פרטים</h3><p>שם ומספר טלפון יספיקו לפנייה ראשונית.</p></div>
+          <div class="contact-form-heading"><h3 id="contact-form-title">השאירו פרטים</h3><p>נחזור אליכם לתיאום שיחת היכרות.</p></div>
           <fieldset disabled aria-describedby="contact-preview-note">
             <div class="contact-field">
               <label for="contact-name">שם מלא</label>
-              <input id="contact-name" autocomplete="name" placeholder="שם פרטי ומשפחה" disabled />
+              <input id="contact-name" autocomplete="name" placeholder="השם שלכם" disabled />
             </div>
             <div class="contact-field">
-              <label for="contact-phone">טלפון</label>
-              <input id="contact-phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="05X-XXXXXXX" disabled />
+              <label for="contact-phone">מספר טלפון</label>
+              <input id="contact-phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="050-0000000" disabled />
             </div>
-            <button type="button" class="btn btn-navy" disabled>שליחת פנייה <span aria-hidden="true">←</span></button>
+            <button type="button" class="btn btn-navy" disabled>חזרו אליי</button>
           </fieldset>
           <small id="contact-preview-note">סביבת בדיקה — הטופס אינו פעיל ואינו אוסף פרטים.</small>
         </div>
