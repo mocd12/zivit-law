@@ -109,3 +109,25 @@ details summary:after{color:#79561b}
   .contact .channel{padding:10px 6px;font-size:14px;text-align:center;min-width:0}
 }
 @media(max-width:360px){.contact .contact-form{padding-inline:15px}.step{gap:11px}.contact .channel{font-size:12px}}
+
+/* A3: approved content and contact channels; preserve the A2 visual language. */
+.consultation-actions{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.consultation-cta{max-width:100%;gap:10px}
+.contact-icon{display:block;flex:0 0 23px;width:23px;height:23px}
+.cta-caption{font-size:14px;color:#79561b;line-height:1.45;text-align:center}
+.consultation-actions .cta-caption{width:max-content;max-width:100%}
+.about p{margin-bottom:16px}
+.credentials{list-style:none;margin:24px 0 26px;padding:17px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;gap:13px}
+.credentials li{display:flex;align-items:flex-start;gap:11px;font-size:16px;line-height:1.6}
+.credentials .contact-icon{color:#8e6830;margin-top:2px}
+.contact .contact-offer{color:var(--gold);display:block;font-size:18px;line-height:1.5}
+.contact .channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.contact .channel{flex-direction:column;gap:7px;padding:12px 6px;text-align:center;border:1px solid #ffffff50;border-radius:4px;min-width:0;min-height:72px;font-size:15px;transition:background .18s}
+.contact .channels .channel span{border:0;padding:0;font-size:inherit}
+.contact .channel .contact-icon{color:var(--gold)}
+.contact .channel:hover{background:#ffffff13}
+.contact-details{display:grid;gap:6px;margin-top:18px;font-size:16px}
+.contact-details a{width:fit-content;max-width:100%;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#cca15380}
+.contact .consultation-note{color:#dce3ee;font-size:14px;line-height:1.55;margin:15px 0 0}
+@media(max-width:720px){.consultation-actions{align-items:stretch}.consultation-actions .cta-caption{width:auto}.consultation-cta{min-height:50px}.credentials{margin:21px 0}.contact .channels{gap:7px}.contact .channel{font-size:14px}.contact-details{font-size:15px}}
+@media(max-width:360px){.contact .channel{font-size:12px}.consultation-cta{font-size:14px;padding-inline:12px}}
