@@ -1,0 +1,69 @@
+# Contact intake — development foundation (not active)
+
+One recipient only: `zivit.law@gmail.com`. No WhatsApp notifications, no CRM, no database, no external mail API key. Current public A3 continues to show a disabled form. The files in this branch do not alter the active Wrangler configuration.
+
+## Prerequisites
+
+- Purchase domain and use Cloudflare DNS, then confirm the current Email Sending domain requirements in the dashboard.
+- Onboard the sending domain in Cloudflare Email Service (currently Beta); verify the destination `zivit.law@gmail.com` with the mailbox owner's approval. Review DNS authentication records and service availability/privacy.
+- In Turnstile create a managed widget limited to the approved website hostname, obtain site key and secret. Keep the secret in Cloudflare Workers secrets, not GitHub or client code.
+- Review privacy/notification language, handling of personal inquiries and retention of email, MFA and access controls. Final content and launch authorization required.
+- Reserve a unique numerical rate-limit namespace for this account (not shared with other projects).
+
+## Proposed Worker configuration (merge only after prerequisites)
+
+```jsonc
+{
+  "main": "./worker/index.ts",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "CONTACT_ENABLED": "false",
+    "CONTACT_ORIGIN": "https://YOUR-DOMAIN",
+    "CONTACT_FROM": "forms@YOUR-DOMAIN"
+  },
+  "ratelimits": [{
+    "name": "CONTACT_RATE_LIMIT",
+    "namespace_id": "12345",
+    "simple": {"limit": 5, "period": 60}
+  }],
+  "send_email": [{
+    "name": "EMAIL",
+    "destination_address": "zivit.law@gmail.com",
+    "allowed_sender_addresses": ["forms@YOUR-DOMAIN"]
+  }]
+}
+```
+
+The hostname, sender, namespace number, and enabled flag are placeholders. Keep `CONTACT_ENABLED=false` until all checks pass. Retain existing Worker name, compatibility date, and noindex headers during staging. Configure `TURNSTILE_SECRET` using the Worker secret mechanism. Do not send real emails in local tests; use mocks.
+
+## API contract
+
+POST same-origin `/api/contact`, JSON, only:
+
+```json
+{"name":"Test Person","phone":"050-1234567","token":"<turnstile-token>","website":""}
+```
+
+`website` is an optional honeypot field. Reject unexpected keys, invalid fields, oversize bodies (4 KiB), cross-origin and missing Cloudflare client IP. Turnstile hostname and action `contact` must match; rate limiter is additional protection and not a globally exact quota. Allow valid Israeli landline/mobile formats. No client-supplied recipient, sender or subject. No client input in mail subject or headers. No logging of form values, tokens or IP in application code. Cloudflare and Gmail may have their own processing, logging and retention; review these separately.
+
+Returns JSON code with status 202 accepted (provider accepted message, not guaranteed delivery), 400 invalid fields/request, 403 origin/verification, 413 oversized, 415 unsupported media type, 429 rate limit, 502 uncertain delivery, 503 unavailable, 405 method. No automatic resend on 502; ambiguous delivery can result in a duplicate if visitor retries. Turnstile token is single-use but no durable idempotency key is persisted. UI must disable submit while pending, reset widget after unsuccessful verification/submission, and provide alternate telephone/WhatsApp contact on failure.
+
+## Remaining integration
+
+Implement real form markup, validation and accessible status/error region; embed Turnstile with site key and action; send name/phone/token via POST; never send these values to analytics. Link approved privacy statement. Enable form only alongside valid config and consent to launch. Confirm that accepted messages reach the Gmail inbox (including spam check) and review Email Service activity: acceptance, delivery and bounce/rejection are distinct. Test failure cases, mobile and keyboard access. Testing at real scale, quotas and abuse protection is outstanding.
+
+## Run development tests
+
+`node --test tests/contact.test.mjs` — mocked verification and mail transport; never sends network requests or personal data.
+
+References: 
+- https://developers.cloudflare.com/workers/static-assets/binding/
+- https://developers.cloudflare.com/turnstile/get-started/server-side-validation/
+- https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
+- https://developers.cloudflare.com/email-service/get-started/send-emails/
+- https://developers.cloudflare.com/email-service/observability/logs/
