@@ -1,6 +1,8 @@
 import { defineConfig } from 'astro/config';
 import { readFile, writeFile, rm } from 'node:fs/promises';
 import { seoConfig } from './src/config/seo.ts';
+import { staticCsp } from './scripts/security-headers.mjs';
+import { fileURLToPath } from 'node:url';
 
 const seo = seoConfig();
 
@@ -16,7 +18,8 @@ export default defineConfig({
         const robots = new URL('robots.txt', dir);
         const headers = new URL('_headers', dir);
         const sitemap = new URL('sitemap.xml', dir);
-        const baseHeaders = await readFile(headers, 'utf8');
+        const baseHeaders = (await readFile(headers, 'utf8')).trimEnd() +
+          '\n  Content-Security-Policy: ' + await staticCsp(fileURLToPath(dir)) + '\n  X-Frame-Options: DENY\n';
         if (seo.indexable) {
           await writeFile(robots, 'User-agent: *\nAllow: /\nSitemap: ' + seo.origin + '/sitemap.xml\n');
           await writeFile(headers, baseHeaders.replace(/^  X-Robots-Tag: noindex, nofollow\r?\n/m, '') +
@@ -25,6 +28,7 @@ export default defineConfig({
         } else {
           // Public staging: allow crawlers to see noindex, not access control.
           await writeFile(robots, 'User-agent: *\nAllow: /\n');
+          await writeFile(headers, baseHeaders);
           await rm(sitemap, { force: true });
         }
       },

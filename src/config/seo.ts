@@ -1,3 +1,5 @@
+import { contact } from '../content/site.ts';
+
 // Build-time SEO. Default is always non-indexable; never infer from NODE_ENV.
 export const metadata = {
   name: 'זיוית כהן | משרד עורכי דין',
@@ -39,7 +41,7 @@ export function organizationData(origin: string) {
         '@type': 'Organization', '@id': officeId,
         name: metadata.name, url: origin + '/',
         logo: origin + '/brand/logo-light.svg',
-        telephone: '+972504553797', email: 'zivit.law@gmail.com', areaServed: { '@type': 'Country', name: 'Israel' },
+        telephone: contact.tel.slice(4), email: contact.email, areaServed: { '@type': 'Country', name: 'Israel' },
         founder: { '@id': personId },
       },
       {

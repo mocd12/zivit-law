@@ -12,13 +12,14 @@ A2 reference commit: 5bbbcedbc2a9741226d0c61ed9528f0cb45ac43b.
 - `npm ci`
 - `npm run dev`
 - `npm run check`
-- `npm run build`
+- `npm test` — isolated local builds and mock API tests
+- `npm run build` — staging-only gate: clean artifact, Astro/Worker type checks, tests, staging build and output verification
 - `npm run preview`
 - `npm run cf:dev` (after building)
 
 Copy lives in `src/content/site.ts`; the page and reusable components live in
 `src/pages`, `src/components`, and `src/layouts`. Styles and static assets are
-separate. No analytics, external scripts, custom fonts or backend are enabled.
+separate. No analytics, external scripts, custom fonts or backend are enabled. Dormant contact Worker code is included but not referenced by the current Wrangler configuration.
 
 ## Cloudflare Workers Builds
 
@@ -31,9 +32,9 @@ separate. No analytics, external scripts, custom fonts or backend are enabled.
 | Build command | npm run build |
 | Deploy command | npx wrangler deploy |
 
-Wrangler serves `dist/` as static assets. The existing GitHub integration
+Wrangler serves `dist/` as static assets. A failed staging build deletes dist and exits nonzero; the default Cloudflare build cannot produce an indexable artifact. Do not bypass the configured build command. The existing GitHub integration
 deploys when main changes. The repository is public; never commit secrets,
 customer records or personal documents.
 
-The default build remains non-indexable (HTML and HTTP noindex); robots.txt allows crawling so crawlers can see noindex. This is **not access control**. See [SEO_SETUP.md](SEO_SETUP.md) for the separate, explicit production build and launch checks. Before launch: approve all text and assets, configure secure server-side form delivery, complete privacy/accessibility
+The default build remains non-indexable (HTML and HTTP noindex); robots.txt allows crawling so crawlers can see noindex. This is **not access control**. See [REVIEW_FIXES.md](REVIEW_FIXES.md) for validation and remaining launch gates, and [SEO_SETUP.md](SEO_SETUP.md) for the separate, explicit production build and launch checks. Before launch: approve all text and assets, configure secure server-side form delivery, complete privacy/accessibility
 review, connect a custom domain, and test all features on desktop and mobile.

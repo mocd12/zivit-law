@@ -33,7 +33,16 @@ const links = [
       toggle!.setAttribute('aria-label', open ? 'סגירת תפריט' : 'פתיחת תפריט');
     }
     toggle.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
-    for (const link of menu.querySelectorAll('a')) link.addEventListener('click', () => setMenu(false));
+    for (const link of menu.querySelectorAll('a')) link.addEventListener('click', () => {
+      if (menu.classList.contains('open')) {
+        setMenu(false);
+        const target = document.getElementById(link.hash.slice(1));
+        if (target) {
+          if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+          target.focus({ preventScroll: true });
+        }
+      }
+    });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && menu.classList.contains('open')) {
         setMenu(false); toggle.focus();
@@ -42,5 +51,7 @@ const links = [
     window.matchMedia('(min-width: 721px)').addEventListener('change', event => {
       if (event.matches) setMenu(false);
     });
+    // Only collapse navigation once the interactive controls are wired.
+    menu.closest('.header')?.classList.add('nav-enhanced');
   }
 </script>

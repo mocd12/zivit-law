@@ -1,17 +1,24 @@
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+const root = mkdtempSync(join(tmpdir(), 'zivit-seo-'));
+const stagingDir = join(root, 'staging');
+const prodDir = join(root, 'production');
+after(() => rmSync(root, {recursive:true, force:true}));
 import { spawnSync } from 'node:child_process';
 import { seoConfig } from '../src/config/seo.ts';
 
-const get = path => readFileSync(path, 'utf8');
+const resolve = path => path.replace(/^dist-production(?=\/)/, prodDir).replace(/^dist(?=\/)/, stagingDir);
+const get = path => readFileSync(resolve(path), 'utf8');
 const build = ({ SITE_INDEXABLE, SITE_URL } = {}) => {
   const env = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' };
   delete env.SITE_URL;
   delete env.SITE_INDEXABLE;
   if (SITE_INDEXABLE !== undefined) env.SITE_INDEXABLE = SITE_INDEXABLE;
   if (SITE_URL !== undefined) env.SITE_URL = SITE_URL;
-  const r = spawnSync(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build'], { env, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build', '--outDir', SITE_INDEXABLE === 'true' ? prodDir : stagingDir], { env, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 };
 const body = html => html.split('<body>', 2)[1];
@@ -37,7 +44,7 @@ test('default staging build contains noindex everywhere, no sitemap/canonical/JS
   assert.match(get('dist/404.html'), /name="robots" content="noindex,nofollow"/);
   assert.match(get('dist/_headers'), /X-Robots-Tag: noindex, nofollow/);
   assert.match(get('dist/robots.txt'), /Allow: \//);
-  assert.ok(!existsSync('dist/sitemap.xml'));
+  assert.ok(!existsSync(resolve('dist/sitemap.xml')));
   assert.doesNotMatch(html, /rel="canonical"|application\/ld\+json|property="og:image"/);
   assert.match(html, /property="og:title"/);
 });
@@ -69,12 +76,12 @@ test('explicit indexable build stays in distinct dir; canonical, sitemap, OG and
   assert.doesNotMatch(get('dist-production/404.html'), /rel="canonical"|application\/ld\+json/);
   assert.equal(get('dist/index.html'), staging);
   assert.equal(body(html), body(staging));
-  const png = readFileSync('dist-production/brand/social-share.png');
+  const png = readFileSync(resolve('dist-production/brand/social-share.png'));
   assert.equal(png.readUInt32BE(16), 1200);
   assert.equal(png.readUInt32BE(20), 630);
 });
 
-test('restore default staging build', () => {
+test('restore default test staging build', () => {
   build();
   assert.match(get('dist/index.html'), /name="robots" content="noindex,nofollow"/);
 });
