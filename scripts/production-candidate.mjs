@@ -43,7 +43,8 @@ export function validateProductionCandidateConfig(config) {
 const CANDIDATE_FILES = [
   '404.html', '_headers', 'brand/favicon.svg', 'brand/logo-dark.svg',
   'brand/logo-light.svg', 'brand/monogram.svg', 'brand/social-share.png',
-  'images/office-placeholder.webp', 'index.html', 'robots.txt', 'scripts/contact-form.js',
+  'images/zivit-hero-640.webp', 'images/zivit-hero-1120.webp',
+  'images/zivit-portrait-480.webp', 'images/zivit-portrait-960.webp', 'index.html', 'robots.txt', 'scripts/contact-form.js',
 ].sort();
 async function assetInventory(dir, prefix = '') {
   const files = [];

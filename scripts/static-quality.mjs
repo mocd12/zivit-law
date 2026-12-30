@@ -3,7 +3,7 @@ import { join, resolve, sep } from 'node:path';
 
 // Checks predictable Astro-generated static HTML; not a browser/a11y audit or general HTML parser.
 const attrs = tag => Object.fromEntries([...tag.matchAll(/\s([\w:-]+)(?:\s*=\s*"([^"]*)")?/g)].map(m=>[m[1].toLowerCase(),m[2]??'']));
-const budget = { 'index.html': 100 * 1024, '404.html': 60 * 1024, 'images/office-placeholder.webp': 250 * 1024 };
+const budget = { 'index.html': 100 * 1024, '404.html': 60 * 1024, 'images/zivit-hero-640.webp': 70 * 1024, 'images/zivit-hero-1120.webp': 150 * 1024, 'images/zivit-portrait-480.webp': 45 * 1024, 'images/zivit-portrait-960.webp': 120 * 1024 };
 export async function validateStaticQuality(dir) {
   const sizes = {};
   for (const [file,limit] of Object.entries(budget)) {
@@ -34,7 +34,21 @@ export async function validateStaticQuality(dir) {
         const target=resolve(dir,'.'+url.split(/[?#]/)[0]);
         if (!target.startsWith(resolve(dir)+sep)||!(await stat(target)).isFile()) throw Error('Invalid asset: '+url);
       }
-      if (a.srcset) throw Error('New srcset requires explicit quality-check support');
+      if ('srcset' in a) {
+        // Deliberately narrow support: local image URLs and positive width descriptors only.
+        // Reject ambiguous candidates, external resources and missing files.
+        if (name!=='img'||!a.sizes?.trim()) throw Error('Responsive image needs sizes: '+a.src);
+        const widths = new Set(), urls = new Set();
+        for (const entry of a.srcset.split(',')) {
+          const match=entry.trim().match(/^(\/[a-zA-Z0-9_/-]+\.webp)\s+([1-9]\d*)w$/);
+          if(!match||match[1].startsWith('//')||widths.has(match[2])||urls.has(match[1])) throw Error('Invalid responsive image candidate: '+entry);
+          const target=resolve(dir,'.'+match[1]);
+          if(!target.startsWith(resolve(dir)+sep)||!(await stat(target)).isFile()) throw Error('Invalid responsive image asset: '+match[1]);
+          widths.add(match[2]);urls.add(match[1]);
+          if(match[1]===a.src&&match[2]!==a.width) throw Error('Responsive fallback width mismatch: '+a.src);
+        }
+        if(!urls.has(a.src)||urls.size<2) throw Error('Responsive image needs its fallback and another candidate: '+a.src);
+      }
       if (name==='link'&&['preconnect','dns-prefetch'].includes(a.rel)) throw Error('External connection hint not expected');
     }
   }

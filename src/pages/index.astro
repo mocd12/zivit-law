@@ -8,7 +8,6 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import TrustIcon from '../components/TrustIcon.astro';
 import ContactIcon from '../components/ContactIcon.astro';
-import monogram from '../../public/brand/monogram.svg?raw';
 import { services, steps, faq, trust, contact } from '../content/site';
 ---
 <BaseLayout title={metadata.title} home>
@@ -26,8 +25,11 @@ import { services, steps, faq, trust, contact } from '../content/site';
           </div>
         </div>
         <figure class="portrait has-photo">
-          <img class="hero-photo" src="/images/office-placeholder.webp" alt="" width="1000" height="1250" fetchpriority="high" decoding="async" />
-          <figcaption class="photo-note">תמונת אווירה להמחשה · כאן ישולב פורטרט זיוית</figcaption>
+          <img class="hero-photo" src="/images/zivit-hero-1120.webp"
+            srcset="/images/zivit-hero-640.webp 640w, /images/zivit-hero-1120.webp 1120w"
+            sizes="(max-width: 720px) calc(100vw - 36px), (max-width: 960px) calc(45vw - 38px), (max-width: 1240px) calc(45vw - 68px), 491px"
+            alt="עו״ד זיוית כהן ליד שולחן עבודה" width="1120" height="840" fetchpriority="high" decoding="async" />
+          <figcaption class="photo-note">סביבת העבודה בתמונה להמחשה</figcaption>
         </figure>
       </div>
     </section>
@@ -70,7 +72,12 @@ import { services, steps, faq, trust, contact } from '../content/site';
     </section>
     <section class="section about" id="about" aria-labelledby="about-title">
       <div class="wrap">
-        <figure class="portrait"><span class="monogram" aria-hidden="true" set:html={monogram} /><figcaption class="photo-note">תמונה מקצועית של זיוית תתווסף כאן</figcaption></figure>
+        <figure class="portrait has-photo about-portrait">
+          <img class="about-photo" src="/images/zivit-portrait-960.webp"
+            srcset="/images/zivit-portrait-480.webp 480w, /images/zivit-portrait-960.webp 960w"
+            sizes="(max-width: 720px) calc(100vw - 36px), (max-width: 960px) calc(46vw - 39px), (max-width: 1240px) calc(46vw - 77px), 493px"
+            alt="פורטרט של עו״ד זיוית כהן" width="960" height="960" loading="lazy" decoding="async" />
+        </figure>
         <div>
           <div class="eyebrow">אודות</div><h2 id="about-title">עו״ד זיוית כהן</h2>
           <p>עו״ד זיוית כהן עוסקת בייצוג וליווי משפטי של יחידים המתמודדים עם חובות.</p>

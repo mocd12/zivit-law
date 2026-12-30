@@ -3,8 +3,7 @@
 Static Astro one-pager in Hebrew (RTL), based on the selected Option A2 design.
 The site is a **publicly reachable staging preview**, not an approved launch.
 A3 contains the reviewed copy, corrected LL.B. credentials, a single hero
-WhatsApp CTA, and the business phone, WhatsApp and email links. The illustrative
-office image must be replaced with an approved portrait. The disabled contact
+WhatsApp CTA, and the business phone, WhatsApp and email links. The hero and about images use responsive WebP derivatives of the two supplied portrait candidates. The depicted workplace is marked illustrative; final visual and publication approval remains pending. The disabled contact
 mockup cannot collect or transmit any data. Final launch review is still pending.
 A2 reference commit: 5bbbcedbc2a9741226d0c61ed9528f0cb45ac43b.
 
