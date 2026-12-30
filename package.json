@@ -11,8 +11,8 @@
     "cf:dev": "wrangler dev",
     "test": "node scripts/test-isolated.mjs",
     "build:raw": "astro build",
-    "build:preproduction": "node scripts/build-preproduction.mjs",
-    "verify:preproduction": "node scripts/build-preproduction.mjs --dry-run"
+    "build:production-candidate": "node scripts/build-production-candidate.mjs",
+    "verify:production-candidate": "node scripts/build-production-candidate.mjs --dry-run"
   },
   "engines": {
     "node": ">=24 <25"

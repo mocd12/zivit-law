@@ -6,5 +6,5 @@ export function buildOutput(seo, intake) {
   if (intake.enabled) return './dist-contact';
   if (seo.indexable) return './dist-production';
   if (!seo.origin || seo.origin === STAGING_ORIGIN) return './dist';
-  return './dist-preproduction';
+  return './dist-production-candidate';
 }

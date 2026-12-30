@@ -6,24 +6,24 @@ import { validateStaticQuality } from './static-quality.mjs';
 
 import { PRODUCTION_ORIGIN } from './build-targets.mjs';
 export { PRODUCTION_ORIGIN };
-export const PREPRODUCTION_DIR = 'dist-preproduction';
-export const PREPRODUCTION_CONFIG = 'wrangler.preproduction.jsonc';
+export const PRODUCTION_CANDIDATE_DIR = 'dist-production-candidate';
+export const PRODUCTION_CANDIDATE_CONFIG = 'wrangler.production-candidate.jsonc';
 
 // A candidate build is never a release, regardless of inherited environment.
-export function preproductionEnv(env = process.env) {
+export function productionCandidateEnv(env = process.env) {
   for (const [key, expected] of Object.entries({
     CONTACT_FORM_ENABLED: 'false',
     SITE_INDEXABLE: 'false',
     SITE_URL: PRODUCTION_ORIGIN,
     CONTACT_ENABLED: 'false',
   })) {
-    if (env[key] !== undefined && env[key] !== expected) throw Error('Pre-production refuses ' + key);
+    if (env[key] !== undefined && env[key] !== expected) throw Error('Production candidate refuses ' + key);
   }
-  if (env.TURNSTILE_SITE_KEY || env.TURNSTILE_SECRET) throw Error('Pre-production expects no Turnstile credentials');
+  if (env.TURNSTILE_SITE_KEY || env.TURNSTILE_SECRET) throw Error('Production candidate expects no Turnstile credentials');
   return { ...env, CONTACT_FORM_ENABLED: 'false', SITE_INDEXABLE: 'false', CONTACT_ENABLED: 'false', SITE_URL: PRODUCTION_ORIGIN, ASTRO_TELEMETRY_DISABLED: '1' };
 }
 
-export function validatePreproductionConfig(config) {
+export function validateProductionCandidateConfig(config) {
   // Exact allowlist: no Worker runtime, binds, custom domains, preview hosts,
   // env overlays or build/deployment hooks can silently enter this candidate.
   const expected = {
@@ -33,9 +33,9 @@ export function validatePreproductionConfig(config) {
     workers_dev: false,
     preview_urls: false,
     routes: [],
-    assets: { directory: './dist-preproduction', not_found_handling: '404-page' },
+    assets: { directory: './dist-production-candidate', not_found_handling: '404-page' },
   };
-  if (!isDeepStrictEqual(config, expected)) throw Error('Pre-production config is not the isolated static candidate');
+  if (!isDeepStrictEqual(config, expected)) throw Error('Production candidate config is not the isolated static candidate');
 }
 
 // Candidate release inventory is deliberate: any new asset or page requires
@@ -56,7 +56,7 @@ async function assetInventory(dir, prefix = '') {
   return files.sort();
 }
 
-export async function validatePreproduction(dir) {
+export async function validateProductionCandidate(dir) {
   if (!isDeepStrictEqual(await assetInventory(dir), CANDIDATE_FILES))
     throw Error('Unexpected candidate asset inventory');
   await validateNonIndexable(dir, PRODUCTION_ORIGIN);

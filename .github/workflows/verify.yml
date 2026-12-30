@@ -2,7 +2,8 @@ name: Verify staging and production candidate
 
 on:
   pull_request:
-    branches: [main]
+    branches: [staging, main]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
 
 permissions:
@@ -17,6 +18,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # Release pull requests must originate from this repository's staging branch.
+      # Configure branch rules to require this job before merge; this job alone is not a branch rule.
+      - name: Check release source branch
+        if: github.event_name == 'pull_request' && github.base_ref == 'main' && (github.head_ref != 'staging' || github.event.pull_request.head.repo.full_name != github.repository)
+        run: |
+          echo "::error::Release pull requests to main must originate from staging in this repository."
+          exit 1
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
@@ -26,6 +34,6 @@ jobs:
           package-manager-cache: false
       - run: npm ci
       - run: npm run build
-      - run: npm run verify:preproduction
+      - run: npm run verify:production-candidate
         env:
           WRANGLER_SEND_METRICS: "false"

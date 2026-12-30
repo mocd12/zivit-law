@@ -6,29 +6,29 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { acquireBuildLock } from '../scripts/build-lock.mjs';
 import { buildOutput, STAGING_ORIGIN } from '../scripts/build-targets.mjs';
-import { preproductionEnv, validatePreproductionConfig, validatePreproduction, PRODUCTION_ORIGIN } from '../scripts/preproduction.mjs';
+import { productionCandidateEnv, validateProductionCandidateConfig, validateProductionCandidate, PRODUCTION_ORIGIN } from '../scripts/production-candidate.mjs';
 
 test('candidate fixes canonical host and cannot enable contact or indexing', () => {
-  assert.equal(preproductionEnv({}).SITE_URL, PRODUCTION_ORIGIN);
-  assert.equal(preproductionEnv({}).SITE_INDEXABLE, 'false');
-  assert.equal(preproductionEnv({}).CONTACT_FORM_ENABLED, 'false');
+  assert.equal(productionCandidateEnv({}).SITE_URL, PRODUCTION_ORIGIN);
+  assert.equal(productionCandidateEnv({}).SITE_INDEXABLE, 'false');
+  assert.equal(productionCandidateEnv({}).CONTACT_FORM_ENABLED, 'false');
   for (const env of [
     {SITE_URL:'https://example.com'}, {SITE_URL:'https://www.zivitlaw.co.il'},
     {SITE_INDEXABLE:'true'}, {CONTACT_FORM_ENABLED:'true'}, {CONTACT_ENABLED:'true'},
     {TURNSTILE_SITE_KEY:'synthetic'}, {TURNSTILE_SECRET:'synthetic'},
-  ]) assert.throws(() => preproductionEnv(env));
+  ]) assert.throws(() => productionCandidateEnv(env));
 });
 
 test('candidate config rejects public routes, staging name/output and runtime bindings', () => {
-  const config=JSON.parse(readFileSync(new URL('../wrangler.preproduction.jsonc',import.meta.url),'utf8'));
-  validatePreproductionConfig(config);
+  const config=JSON.parse(readFileSync(new URL('../wrangler.production-candidate.jsonc',import.meta.url),'utf8'));
+  validateProductionCandidateConfig(config);
   for (const altered of [
     {...config,name:'zivit-law'}, {...config,workers_dev:true}, {...config,preview_urls:true},
     {...config,routes:[{pattern:'zivitlaw.co.il',custom_domain:true}]},
     {...config,assets:{...config.assets,directory:'./dist'}},
     {...config,main:'worker/index.ts'}, {...config,send_email:[{name:'EMAIL'}]},
     {...config,env:{production:{workers_dev:true}}}, {...config,build:{command:'npm run build'}},
-  ]) assert.throws(() => validatePreproductionConfig(altered));
+  ]) assert.throws(() => validateProductionCandidateConfig(altered));
 });
 
 
@@ -36,8 +36,8 @@ test('raw Astro output cannot overwrite staging for a custom or unknown origin',
   for(const [seo,intake,expected] of [
     [{origin:undefined,indexable:false},{enabled:false},'./dist'],
     [{origin:STAGING_ORIGIN,indexable:false},{enabled:false},'./dist'],
-    [{origin:PRODUCTION_ORIGIN,indexable:false},{enabled:false},'./dist-preproduction'],
-    [{origin:'https://unknown.example',indexable:false},{enabled:false},'./dist-preproduction'],
+    [{origin:PRODUCTION_ORIGIN,indexable:false},{enabled:false},'./dist-production-candidate'],
+    [{origin:'https://unknown.example',indexable:false},{enabled:false},'./dist-production-candidate'],
     [{origin:PRODUCTION_ORIGIN,indexable:true},{enabled:false},'./dist-production'],
     [{origin:PRODUCTION_ORIGIN,indexable:false},{enabled:true},'./dist-contact'],
   ]) assert.equal(buildOutput(seo,intake),expected);
@@ -56,23 +56,23 @@ test('guarded build lock rejects a concurrent contender without deleting its art
 });
 
 test('real candidate build stays noindex, disabled and uses its own origin',async()=>{
-  const dir=mkdtempSync(join(tmpdir(),'zivit-preproduction-'));
+  const dir=mkdtempSync(join(tmpdir(),'zivit-production-candidate-'));
   try {
-    const env=preproductionEnv({});
+    const env=productionCandidateEnv({});
     // Retain executable environment but use only allowlisted project flags.
     const run=spawnSync(process.execPath,['node_modules/astro/bin/astro.mjs','build','--outDir',dir],{
       env:{...process.env,...env}, encoding:'utf8',
     });
     assert.equal(run.status,0,run.stdout+run.stderr);
-    await validatePreproduction(dir);
+    await validateProductionCandidate(dir);
     const html=readFileSync(join(dir,'index.html'),'utf8');
     writeFileSync(join(dir,'unexpected.txt'),'synthetic confidential file');
-    await assert.rejects(validatePreproduction(dir),/asset inventory/);
+    await assert.rejects(validateProductionCandidate(dir),/asset inventory/);
     unlinkSync(join(dir,'unexpected.txt'));
-    await validatePreproduction(dir);
+    await validateProductionCandidate(dir);
     assert.doesNotMatch(html,/rel="canonical"|application\/ld\+json|data-contact-sitekey/);
     assert.match(html,/https:\/\/zivitlaw\.co\.il\/brand\/social-share\.png/);
     writeFileSync(join(dir,'index.html'),html.replace('property="og:url" content="https://zivitlaw.co.il/"','property="og:url" content="https://example.com/"'));
-    await assert.rejects(validatePreproduction(dir),/OG URL/);
+    await assert.rejects(validateProductionCandidate(dir),/OG URL/);
   } finally {rmSync(dir,{recursive:true,force:true});}
 });

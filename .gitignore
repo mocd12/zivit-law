@@ -15,5 +15,6 @@ dist-production/
 dist-contact/
 
 dist-preproduction/
+dist-production-candidate/
 
 .astro-build.lock/

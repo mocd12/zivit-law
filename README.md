@@ -14,6 +14,7 @@ A2 reference commit: 5bbbcedbc2a9741226d0c61ed9528f0cb45ac43b.
 - `npm run check`
 - `npm test` — isolated local builds and mock API tests
 - `npm run build` — staging-only gate: clean artifact, Astro/Worker type checks, tests, staging build and output verification
+- `npm run verify:production-candidate` — validates an isolated non-indexable artifact and Wrangler dry-run; no deploy
 - `npm run preview`
 - `npm run cf:dev` (after building)
 
@@ -21,7 +22,7 @@ Copy lives in `src/content/site.ts`; the page and reusable components live in
 `src/pages`, `src/components`, and `src/layouts`. Styles and static assets are
 separate. No analytics, external scripts, custom fonts or backend are enabled. Dormant contact Worker code is included but not referenced by the current Wrangler configuration.
 
-## Cloudflare Workers Builds
+## Cloudflare Workers Builds — currently deployed (transition pending)
 
 | Setting | Value |
 |---|---|
@@ -38,6 +39,10 @@ customer records or personal documents.
 
 The default build remains non-indexable (HTML and HTTP noindex); robots.txt allows crawling so crawlers can see noindex. This is **not access control**. See [REVIEW_FIXES.md](REVIEW_FIXES.md) for validation and remaining launch gates, and [SEO_SETUP.md](SEO_SETUP.md) for the separate, explicit production build and launch checks. Before launch: approve all text and assets, configure secure server-side form delivery, complete privacy/accessibility
 review, connect a custom domain, and test all features on desktop and mobile.
+
+## Approved two-environment model (transition pending)
+- [Deployment architecture and migration](docs/DEPLOYMENT_ARCHITECTURE.md) — staging branch → protected staging Worker; main → production Worker after manual release approval. The production candidate is a local/CI build artifact, not a third environment.
+- Until staging branch selection is changed in Cloudflare and verified, do not merge to main. No production deployment workflow is enabled.
 
 ## Launch preparation (not deployed)
 - [Launch checklist](docs/LAUNCH_CHECKLIST.md) — pre-domain, custom-domain integration, and launch gates.

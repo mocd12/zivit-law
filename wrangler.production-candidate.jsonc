@@ -6,7 +6,7 @@
   "preview_urls": false,
   "routes": [],
   "assets": {
-    "directory": "./dist-preproduction",
+    "directory": "./dist-production-candidate",
     "not_found_handling": "404-page"
   }
 }
