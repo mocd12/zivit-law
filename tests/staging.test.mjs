@@ -11,11 +11,12 @@ test('staging rejects production env and unexpected domains',()=>{
   assert.throws(()=>stagingEnv({SITE_INDEXABLE:'yes'}));
   assert.throws(()=>stagingEnv({SITE_URL:'https://example.com'}));
   assert.equal(stagingEnv({}).SITE_INDEXABLE,'false');
+  assert.throws(()=>stagingEnv({CONTACT_FORM_ENABLED:'true'}));
 });
 test('artifact gate checks headers, SEO and exact CSP hashes',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'zivit-gate-'));
   try {
-    const home='<meta name="robots" content="noindex,nofollow"><meta property="og:image" content="https://zivit-law.zivit-law.workers.dev/brand/social-share.png"><script>const ok=1;</script><style>p{color:red}</style>';
+    const home='<meta name="robots" content="noindex,nofollow"><meta property="og:image" content="https://zivit-law.zivit-law.workers.dev/brand/social-share.png"><fieldset disabled></fieldset><script>const ok=1;</script><style>p{color:red}</style>';
     await writeFile(join(dir,'index.html'),home);
     await writeFile(join(dir,'404.html'),'<meta name="robots" content="noindex,nofollow">');
     await writeFile(join(dir,'robots.txt'),'User-agent: *\nAllow: /\n');

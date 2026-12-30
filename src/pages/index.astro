@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { metadata } from '../config/seo';
+import { contactFormConfig } from '../config/contact-form';
+import ActiveContactForm from '../components/ActiveContactForm.astro';
+const formConfig = contactFormConfig();
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import TrustIcon from '../components/TrustIcon.astro';
@@ -109,6 +112,7 @@ import { services, steps, faq, trust, contact } from '../content/site';
         </div>
         <div class="contact-form" role="group" aria-labelledby="contact-form-title">
           <div class="contact-form-heading"><h3 id="contact-form-title">השאירו פרטים</h3><p>נחזור אליכם לתיאום שיחת היכרות.</p></div>
+          {formConfig.enabled ? <ActiveContactForm siteKey={formConfig.siteKey} /> : <>
           <fieldset disabled aria-describedby="contact-preview-note">
             <div class="contact-field">
               <label for="contact-name">שם מלא</label>
@@ -121,6 +125,7 @@ import { services, steps, faq, trust, contact } from '../content/site';
             <button type="button" class="btn btn-navy" disabled>חזרו אליי</button>
           </fieldset>
           <small id="contact-preview-note">סביבת בדיקה — הטופס אינו פעיל ואינו אוסף פרטים.</small>
+          </>}
         </div>
       </div>
     </section>

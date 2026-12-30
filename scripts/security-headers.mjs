@@ -17,8 +17,10 @@ export async function htmlFiles(dir) {
 
 export async function staticCsp(dir) {
   const scripts = new Set(), styles = new Set();
+  let turnstile = false;
   for (const file of await htmlFiles(dir)) {
     const html = await readFile(file, 'utf8');
+    if (/<form\b[^>]*\bdata-contact-sitekey=/i.test(html)) turnstile = true;
     for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
       if (!/\bsrc\s*=/i.test(match[1])) scripts.add(hashSource(match[2]));
     }
@@ -27,8 +29,8 @@ export async function staticCsp(dir) {
   const policy = [
     "default-src 'none'", "base-uri 'none'", "object-src 'none'", "frame-ancestors 'none'",
     "form-action 'self'", "img-src 'self'", "font-src 'self'", "connect-src 'self'",
-    "script-src 'self' " + [...scripts].join(' '), "style-src 'self' " + [...styles].join(' '),
-    "frame-src 'none'",
+    "script-src 'self' " + [...scripts, ...(turnstile ? ["https://challenges.cloudflare.com"] : [])].join(' '), "style-src 'self' " + [...styles].join(' '),
+    turnstile ? "frame-src https://challenges.cloudflare.com" : "frame-src 'none'",
   ].join('; ');
   // Cloudflare _headers lines have a 2,000-character maximum.
   if (('  Content-Security-Policy: ' + policy).length > 2000) throw Error('CSP exceeds Cloudflare header-rule line limit');

@@ -4,13 +4,16 @@ import { htmlFiles, staticCsp } from './security-headers.mjs';
 
 const STAGING_ORIGIN = 'https://zivit-law.zivit-law.workers.dev';
 export function stagingEnv(env = process.env) {
+  if (env.CONTACT_FORM_ENABLED !== undefined && env.CONTACT_FORM_ENABLED !== 'false') {
+    throw Error('Staging build refuses active contact form');
+  }
   if (env.SITE_INDEXABLE !== undefined && env.SITE_INDEXABLE !== 'false') {
     throw Error('Staging build refuses SITE_INDEXABLE other than false');
   }
   if (env.SITE_URL !== undefined && env.SITE_URL !== STAGING_ORIGIN) {
     throw Error('Staging build refuses a different SITE_URL');
   }
-  return { ...env, SITE_INDEXABLE: 'false', SITE_URL: STAGING_ORIGIN, ASTRO_TELEMETRY_DISABLED: '1' };
+  return { ...env, CONTACT_FORM_ENABLED: 'false', SITE_INDEXABLE: 'false', SITE_URL: STAGING_ORIGIN, ASTRO_TELEMETRY_DISABLED: '1' };
 }
 
 export async function validateStaging(dir) {
@@ -27,6 +30,7 @@ export async function validateStaging(dir) {
     if (!/<meta name="robots" content="noindex,nofollow"\s*\/?\s*>/.test(html) || /rel="canonical"|application\/ld\+json/.test(html)) throw Error('Non-staging HTML: ' + file);
   }
   const home = await readFile(join(dir, 'index.html'), 'utf8');
+  if (/data-contact-sitekey|challenges\.cloudflare\.com|<form\b/i.test(home) || !/<fieldset disabled/.test(home)) throw Error('Staging contact form must remain disabled');
   if (!home.includes('property="og:image" content="' + STAGING_ORIGIN + '/brand/social-share.png"')) throw Error('Staging OG image missing');
   if (!(await stat(join(dir, 'brand/social-share.png'))).isFile()) throw Error('Social image missing');
 }

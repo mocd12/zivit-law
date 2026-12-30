@@ -139,3 +139,5 @@ details summary:after{color:#79561b}
   .header:not(.nav-enhanced) .menu a{padding:8px 0}
   .header:not(.nav-enhanced) .mobile-toggle{display:none}
 }
+
+.contact .contact-intake{display:grid;gap:12px;min-width:0}.contact .contact-intake #contact-status{font-size:14px;color:var(--navy);margin:0;min-height:1.5em}.contact .contact-intake #contact-turnstile{min-width:0;max-width:100%}

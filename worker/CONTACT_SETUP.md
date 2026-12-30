@@ -67,3 +67,11 @@ References:
 - https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
 - https://developers.cloudflare.com/email-service/get-started/send-emails/
 - https://developers.cloudflare.com/email-service/observability/logs/
+
+## Staging widget registration and UI integration (2026-12-30)
+
+The mailbox owner reported verifying `zivit.law@gmail.com`. Staging Turnstile widget `zivit-law-contact-staging` is registered for `zivit-law.zivit-law.workers.dev`; its public identifier is tracked in `src/config/contact-form.ts`. The secret must be entered directly in the dashboard (Workers & Pages → zivit-law → Settings → Variables and Secrets → Add → Secret → `TURNSTILE_SECRET`), never in source, chat or build variables. Do not set `CONTACT_ENABLED=true`. Registration alone does not enable the form or prove the key works.
+
+The opt-in client component uses explicit rendering and `action: contact`, bounded same-origin JSON POST, no logging or persistence, no automatic resend, and resets challenges after failures. The CSP allows the Turnstile script/frame origin only for the opt-in form. Normal `npm run build` refuses `CONTACT_FORM_ENABLED=true`; the public preview retains the disabled mockup and the API remains unbound. The Worker still rejects preview domains. No public test lead collection or mail is enabled.
+
+Future custom-domain integration uses `CONTACT_FORM_ENABLED=true`, `SITE_URL=https://<approved-domain>` and `TURNSTILE_SITE_KEY=<separate-custom-domain-public-key>` with `npm run build:raw` (output `dist-contact`, never `dist`). This is not a deploy command. A real custom-domain widget and privacy text, matching Worker origin/secret/bindings and a separate explicitly reviewed deployment configuration are required. For a noindex integration build keep `SITE_INDEXABLE=false`. Do not use the staging site key for the custom domain. Tests use synthetic keys and mocked browser/transport; real Turnstile and Gmail delivery remain unverified. Cloudflare documentation as of Dec 29 requires sending-domain onboarding; no-domain sending is not assumed available.

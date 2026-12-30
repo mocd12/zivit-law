@@ -1,0 +1,23 @@
+---
+interface Props { siteKey: string }
+const { siteKey } = Astro.props;
+---
+<form class="contact-intake" data-contact-sitekey={siteKey} method="post" action="/api/contact" aria-describedby="contact-form-note" autocomplete="on">
+  <fieldset disabled>
+    <div class="contact-field">
+      <label for="contact-name">שם מלא</label>
+      <input id="contact-name" name="name" autocomplete="name" placeholder="השם שלכם" required minlength="2" maxlength="80" />
+    </div>
+    <div class="contact-field">
+      <label for="contact-phone">מספר טלפון</label>
+      <input id="contact-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="050-0000000" required maxlength="32" />
+    </div>
+    <div hidden aria-hidden="true"><label for="contact-website">אתר</label><input id="contact-website" name="website" tabindex="-1" autocomplete="off" /></div>
+    <div id="contact-turnstile"></div>
+    <button type="submit" class="btn btn-navy" disabled>חזרו אליי</button>
+  </fieldset>
+  <small id="contact-form-note">הפרטים ישמשו ליצירת קשר. אין לצרף מידע משפטי או פיננסי רגיש.</small>
+  <p id="contact-status" role="status" aria-live="polite">טוען את אימות האבטחה…</p>
+  <noscript><small>הטופס דורש JavaScript. ניתן לפנות בטלפון או ב־WhatsApp.</small></noscript>
+</form>
+<script is:inline src="/scripts/contact-form.js" defer></script>
