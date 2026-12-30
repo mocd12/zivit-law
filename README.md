@@ -38,3 +38,8 @@ customer records or personal documents.
 
 The default build remains non-indexable (HTML and HTTP noindex); robots.txt allows crawling so crawlers can see noindex. This is **not access control**. See [REVIEW_FIXES.md](REVIEW_FIXES.md) for validation and remaining launch gates, and [SEO_SETUP.md](SEO_SETUP.md) for the separate, explicit production build and launch checks. Before launch: approve all text and assets, configure secure server-side form delivery, complete privacy/accessibility
 review, connect a custom domain, and test all features on desktop and mobile.
+
+## Launch preparation (not deployed)
+- [Launch checklist](docs/LAUNCH_CHECKLIST.md) — pre-domain, custom-domain integration, and launch gates.
+- [Privacy/accessibility drafts](docs/PRIVACY_ACCESSIBILITY_DRAFT.md) — review only; not website pages or an accessibility certification.
+- The staging build also runs targeted static quality and raw asset size checks. Browser performance, responsive layout and assistive-technology testing remain separate manual gates.

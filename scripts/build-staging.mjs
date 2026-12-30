@@ -1,6 +1,7 @@
 import { rm } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { validateStaticQuality } from './static-quality.mjs';
 import { stagingEnv, validateStaging } from './staging.mjs';
 
 const dist = new URL('../dist/', import.meta.url);
@@ -15,10 +16,12 @@ try {
   const env = stagingEnv();
   run(['node_modules/astro/bin/astro.mjs', 'check'], env);
   run(['node_modules/typescript/bin/tsc', '--ignoreConfig', '--noEmit', '--strict', '--target', 'ES2022', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--allowImportingTsExtensions', '--lib', 'ES2022,DOM', '--skipLibCheck', 'worker/contact.ts', 'worker/index.ts'], env);
-  run(['--test', 'tests/*.test.mjs'], env);
+  // Astro builds share .astro/.prerender even with distinct output directories.
+  run(['--test', '--test-concurrency=1', 'tests/*.test.mjs'], env);
   run(['node_modules/astro/bin/astro.mjs', 'build'], env);
   await validateStaging(fileURLToPath(dist));
-  console.log('Staging artifact verified; noindex and CSP present.');
+  const sizes = await validateStaticQuality(fileURLToPath(dist));
+  console.log('Staging artifact verified; noindex, CSP and static quality checks present.', sizes);
 } catch (error) {
   await rm(dist, { recursive: true, force: true });
   console.error(error instanceof Error ? error.message : error);
