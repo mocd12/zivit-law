@@ -1,5 +1,33 @@
 import { defineConfig } from 'astro/config';
+import { readFile, writeFile, rm } from 'node:fs/promises';
+import { seoConfig } from './src/config/seo.ts';
+
+const seo = seoConfig();
 
 export default defineConfig({
   output: 'static',
+  site: seo.origin,
+  // Never overwrite the directory consumed by the current staging Worker.
+  outDir: seo.indexable ? './dist-production' : './dist',
+  integrations: [{
+    name: 'zivit-static-seo',
+    hooks: {
+      'astro:build:done': async ({ dir }) => {
+        const robots = new URL('robots.txt', dir);
+        const headers = new URL('_headers', dir);
+        const sitemap = new URL('sitemap.xml', dir);
+        const baseHeaders = await readFile(headers, 'utf8');
+        if (seo.indexable) {
+          await writeFile(robots, 'User-agent: *\nAllow: /\nSitemap: ' + seo.origin + '/sitemap.xml\n');
+          await writeFile(headers, baseHeaders.replace(/^  X-Robots-Tag: noindex, nofollow\r?\n/m, '') +
+            '\n/404.html\n  X-Robots-Tag: noindex, nofollow\n/404\n  X-Robots-Tag: noindex, nofollow\n');
+          await writeFile(sitemap, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + seo.origin + '/</loc></url></urlset>\n');
+        } else {
+          // Public staging: allow crawlers to see noindex, not access control.
+          await writeFile(robots, 'User-agent: *\nAllow: /\n');
+          await rm(sitemap, { force: true });
+        }
+      },
+    },
+  }],
 });

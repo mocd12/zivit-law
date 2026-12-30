@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { metadata } from '../config/seo';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import TrustIcon from '../components/TrustIcon.astro';
@@ -7,7 +8,7 @@ import ContactIcon from '../components/ContactIcon.astro';
 import monogram from '../../public/brand/monogram.svg?raw';
 import { services, steps, faq, trust, contact } from '../content/site';
 ---
-<BaseLayout title="זיוית כהן | חדלות פירעון ושיקום כלכלי">
+<BaseLayout title={metadata.title} home>
   <SiteHeader />
   <main id="top" tabindex="-1">
     <section class="hero" aria-labelledby="hero-title">

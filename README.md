@@ -35,7 +35,5 @@ Wrangler serves `dist/` as static assets. The existing GitHub integration
 deploys when main changes. The repository is public; never commit secrets,
 customer records or personal documents.
 
-`robots.txt`, the document meta tag and `_headers` request no indexing. They
-are **not access control**. Remove indexing blocks only after final launch
-approval. Before launch: approve all text and assets, configure secure server-side form delivery, complete privacy/accessibility
+The default build remains non-indexable (HTML and HTTP noindex); robots.txt allows crawling so crawlers can see noindex. This is **not access control**. See [SEO_SETUP.md](SEO_SETUP.md) for the separate, explicit production build and launch checks. Before launch: approve all text and assets, configure secure server-side form delivery, complete privacy/accessibility
 review, connect a custom domain, and test all features on desktop and mobile.

@@ -1,18 +1,43 @@
 ---
 import globalCss from '../styles/global.css?raw';
-interface Props { title: string; description?: string }
-const {title, description = 'עו״ד זיוית כהן — ייצוג וליווי יחידים בחדלות פירעון ושיקום כלכלי, הסדרי חוב והוצאה לפועל.'} = Astro.props;
+import { metadata, seoConfig, organizationData } from '../config/seo';
+interface Props { title: string; description?: string; home?: boolean }
+const {title, description = metadata.description, home = false} = Astro.props;
+const seo = seoConfig();
+const indexable = seo.indexable && home;
+const url = seo.origin && home ? seo.origin + '/' : undefined;
+const shareImage = seo.origin && home ? seo.origin + metadata.image : undefined;
+const canonical = indexable ? url : undefined;
+const structuredData = indexable && seo.origin ? JSON.stringify(organizationData(seo.origin)).replace(/</g, '\u005c' + 'u003c') : undefined;
 ---
 <!doctype html>
 <html lang="he" dir="rtl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex,nofollow" />
+    <meta name="robots" content={indexable ? "index,follow" : "noindex,nofollow"} />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#082449" />
     <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
     <title>{title}</title>
+    {canonical && <link rel="canonical" href={canonical} />}
+    {home && <>
+      <meta property="og:type" content="website" />
+      <meta property="og:locale" content="he_IL" />
+      <meta property="og:site_name" content={metadata.name} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      {url && <meta property="og:url" content={url} />}
+      {shareImage && <>
+        <meta property="og:image" content={shareImage} />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={metadata.imageAlt} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>}
+    </>}
+    {structuredData && <script type="application/ld+json" is:inline set:html={structuredData} />}
     <style is:inline set:html={globalCss}></style>
   </head>
   <body>
