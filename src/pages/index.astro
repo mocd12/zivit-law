@@ -98,7 +98,7 @@ import { services, steps, faq, trust, contact } from '../content/site';
           <h2 id="contact-title">מתחילים בשיחה.</h2>
           <p>שיחת היכרות ראשונית מאפשרת להבין את המצב ולבחון את הצעד הבא.</p>
           <strong class="contact-offer">שיחת ייעוץ ראשונית ללא עלות</strong>
-          <div class="channels" aria-label="דרכי פנייה">
+          <div class="channels" role="group" aria-label="דרכי פנייה">
             <a class="channel" href={contact.tel}><ContactIcon name="phone" /><span>טלפון</span></a>
             <a class="channel" href={contact.whatsapp}><ContactIcon name="whatsapp" /><span lang="en" dir="ltr">WhatsApp</span></a>
             <a class="channel" href={`mailto:${contact.email}`}><ContactIcon name="email" /><span>דוא״ל</span></a>

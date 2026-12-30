@@ -9,8 +9,10 @@
     "preview": "astro preview",
     "check": "astro check",
     "cf:dev": "wrangler dev",
-    "test": "node --test --test-concurrency=1 \"tests/*.test.mjs\"",
-    "build:raw": "astro build"
+    "test": "node scripts/test-isolated.mjs",
+    "build:raw": "astro build",
+    "build:preproduction": "node scripts/build-preproduction.mjs",
+    "verify:preproduction": "node scripts/build-preproduction.mjs --dry-run"
   },
   "engines": {
     "node": ">=24 <25"

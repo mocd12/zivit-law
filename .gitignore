@@ -13,3 +13,7 @@ dist/
 dist-production/
 
 dist-contact/
+
+dist-preproduction/
+
+.astro-build.lock/
