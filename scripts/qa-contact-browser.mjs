@@ -18,7 +18,7 @@ const root=fileURLToPath(new URL('../.wrangler/contact-candidate/assets',import.
 const origin='https://zivit-law.example';
 const headers=Object.fromEntries((await readFile(resolve(root,'_headers'),'utf8')).split('\n').filter(x=>/^  [\w-]+:/.test(x)).map(x=>{const i=x.indexOf(':');return[x.slice(2,i),x.slice(i+2)]}));
 const types={'.html':'text/html; charset=utf-8','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.js':'text/javascript','.txt':'text/plain'};
-const mockScript=`window.turnstile={ready:f=>f(),render:(target,opts)=>{window.mockWidget=opts;return 'test-widget'},reset:()=>{window.mockResets=(window.mockResets||0)+1}};`;
+const mockScript=`window.turnstile={render:(target,opts)=>{window.mockWidget=opts;return 'test-widget'},reset:()=>{window.mockResets=(window.mockResets||0)+1}};window.zivitTurnstileLoaded();`;
 let scenario, sends, requests, verifies;
 const realFetch=globalThis.fetch;
 globalThis.fetch=async(url,options)=>{
@@ -65,7 +65,7 @@ for(const [mode,width] of [['success',320],['success',390],['success',1440],['ve
  assert.ok(await submit.isDisabled());
  if(mode==='no-js'||mode==='script-fail'){
   if(mode==='script-fail')await page.waitForFunction(()=>document.querySelector('#contact-status').textContent.includes('האימות אינו זמין'));
-  assert.ok(await name.isDisabled());assert.equal(requests,0);
+  assert.equal(await name.isDisabled(),mode==='no-js');assert.equal(requests,0);
   if(mode==='no-js'){assert.match(await status.textContent(),/יש להמתין לאימות/);assert.ok(await form.locator('noscript').isVisible());}
  }else{
   await page.waitForFunction(()=>!!window.mockWidget);
