@@ -19,7 +19,7 @@ A2 reference commit: 5bbbcedbc2a9741226d0c61ed9528f0cb45ac43b.
 
 Copy lives in `src/content/site.ts`; the page and reusable components live in
 `src/pages`, `src/components`, and `src/layouts`. Styles and static assets are
-separate. No analytics, external scripts, custom fonts or backend are enabled. Dormant contact Worker code is included but not referenced by the current Wrangler configuration.
+separate. No analytics or custom fonts. Staging now uses the Turnstile-protected contact Worker for a short, synthetic-only email integration test.
 
 ## Cloudflare Workers Builds — deployed staging
 
@@ -32,7 +32,7 @@ separate. No analytics, external scripts, custom fonts or backend are enabled. D
 | Build command | npm run build |
 | Deploy command | npx wrangler deploy |
 
-Wrangler serves `dist/` as static assets. A failed staging build deletes dist and exits nonzero; the default Cloudflare build cannot produce an indexable artifact. Do not bypass the configured build command. The existing GitHub integration
+Wrangler serves `dist-contact/` at `staging.zivitlaw.co.il` only, after the static baseline and integration build gates pass. The former `dist/` remains a local static baseline. The default build cannot produce an indexable artifact. Do not bypass the configured build command. The existing GitHub integration
 deploys when staging changes. The repository is public; never commit secrets,
 customer records or personal documents.
 
@@ -40,8 +40,8 @@ The default build remains non-indexable (HTML and HTTP noindex); robots.txt allo
 review, connect a custom domain, and test all features on desktop and mobile.
 
 ## Approved two-environment model
-- [Deployment architecture and migration](docs/DEPLOYMENT_ARCHITECTURE.md) — staging branch → public noindex staging Worker (contact off); main → production Worker after manual release approval. The production candidate is a local/CI build artifact, not a third environment.
-- Staging branch selection has been verified by successive live updates. Do not merge to main until release approval. No production deployment workflow is enabled. Staging access control is deferred while contact is off.
+- [Deployment architecture and migration](docs/DEPLOYMENT_ARCHITECTURE.md) — staging branch → public noindex staging Worker (temporary synthetic-only contact test); main → production Worker after manual release approval. The production candidate is a local/CI build artifact, not a third environment.
+- Staging branch selection has been verified by successive live updates. Do not merge to main until release approval. No production deployment workflow is enabled. User approved omitting Access/IP restrictions for this temporary synthetic-only contact test. The Worker rejects all other leads and closes automatically at 2026-12-31T10:30:00Z; no real production leads.
 
 ## Launch preparation
 - [Launch checklist](docs/LAUNCH_CHECKLIST.md) — pre-domain, custom-domain integration, and launch gates.

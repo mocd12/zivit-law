@@ -2,6 +2,12 @@
 
 31 December 2026. Preparation only. No DNS, account settings, real delivery, indexing or production deployment is authorized by this document. Keep the existing public staging Worker static until the protected integration test is ready.
 
+## Live staging integration decision — 31 December 2026
+
+Supersedes the protected-host requirement in Batch 1/2 for this short test only, at the user's request. Domain activation and staging custom domain verified; Email Sending onboarding and staging Turnstile hostname addition reported by operator. No IP rule or Zero Trust is required. The live staging Worker config uses only staging.zivitlaw.co.il, disables workers.dev and previews, retains noindex/CSP, restricts sender/recipient, uses separate rate-limit namespace, and accepts **only** the fixed synthetic pair in src/config/staging-test.ts. The mail subject starts [בדיקה]. Runtime still fails closed if secret/bindings are unavailable; the cutoff is 2026-12-31T10:30:00Z (12:30 Israel). After that no staging email can be sent even on redeploy; if necessary, explicitly extend the test after review. Do not submit client details. User must verify actual receipt in Gmail; accepted API response does not establish delivery. Disable contact or let the cutoff take effect after test, and restore disabled presentation in next planned update. No production changes.
+
+Existing Cloudflare build/deploy commands stay npm run build / npx wrangler deploy. The build additionally checks and creates dist-contact from the exact staging config; the static baseline and production candidate remain isolated. CI never uploads. Deployment may require confirmation of DNS route, binding permissions, or missing real secret in the dashboard; never paste the secret in Git or chat.
+
 ## Already possible without DNS
 
 - `npm ci`, `npm run build`, `npm run verify:production-candidate` and `npm run verify:contact-candidate` with Node 24. The last command builds synthetic active-form assets under `.wrangler/contact-candidate/assets` and performs **only** a Wrangler dry-run. It generates an unrouted, disabled test configuration using a reserved .example origin, dummy recipient and no secret or remote binding. Never deploy that configuration.
