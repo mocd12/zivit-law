@@ -53,6 +53,11 @@ test('default staging build contains noindex everywhere, no sitemap/canonical/JS
   assert.ok(!existsSync(resolve('dist/sitemap.xml')));
   assert.doesNotMatch(html, /rel="canonical"|application\/ld\+json|property="og:image"/);
   assert.match(html, /property="og:title"/);
+  // The initial mobile disclosure must be closed in HTML, independent of JS.
+  assert.match(html, /<details class="mobile-menu">\s*<summary class="mobile-toggle"/);
+  assert.match(html, /<nav class="menu desktop-menu"/);
+  assert.match(html, /<nav class="menu mobile-menu-links"/);
+  assert.doesNotMatch(html, /nav-enhanced/);
 });
 
 test('staging with known URL has absolute image and remains noindex', () => {
