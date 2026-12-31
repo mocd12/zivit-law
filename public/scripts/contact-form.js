@@ -80,8 +80,10 @@
       if (typeof window.turnstile?.render !== 'function') { unavailable(); return; }
       rendered = true;
       setStatus('טוען את אימות האבטחה…');
+      const width = form.querySelector('#contact-turnstile')?.clientWidth;
       widgetId = window.turnstile.render('#contact-turnstile', {
-        sitekey: form.dataset.contactSitekey, action: 'contact', size: 'flexible',
+        sitekey: form.dataset.contactSitekey, action: 'contact',
+        appearance: 'interaction-only', theme: 'light', size: width > 0 && width < 300 ? 'compact' : 'normal',
         'response-field': false,
         callback: value => { token = value; update(); if (!busy && !accepted && /טוען את אימות|תוקף האימות פג|האימות אינו זמין/.test(status.textContent)) setStatus(''); },
         'expired-callback': () => { token = ''; update(); if (!busy && !accepted) setStatus('תוקף האימות פג. יש להמתין לאימות חוזר.'); },
