@@ -29,3 +29,26 @@ Candidate mobile performance runs: 98, 87, 99; TBT 158, 531, 130 ms. The variabi
 ## Remaining release validation
 
 Actual devices (including iOS Safari), assistive technology, final production hostname and network, contact delivery with synthetic data in a restricted test, final approved content/images and privacy/accessibility review. No real client records were submitted. No production release or accessibility certification is implied.
+
+## Offline contact integration candidate — 31 December 2026
+
+No site, account, DNS or provider changes required. Node 24, clean locked dependency install. The default staging and production candidate remain static, noindex and form-disabled. The separate local contact artifact uses a reserved synthetic hostname, synthetic key, no real secret, no routes, no remote binding and disabled runtime API. Wrangler 4.177.0 dry-run bundled the actual Worker and recognized ASSETS, EMAIL and CONTACT_RATE_LIMIT; dry-run is not a validation of the real account, sender or delivery.
+
+Manual Chromium browser QA used built HTML/CSP and the real Worker handler via intercepted requests. All 12 scenarios passed:
+
+| Scenario | Width (CSS px) | API calls | Mock email attempts |
+|---|---:|---:|---:|
+| Accepted | 320, 390, 1440 (3 runs) | 1 each | 1 each |
+| Verification rejected | 390 | 1 | 0 |
+| Rate limited | 390 | 1 | 0 |
+| Mail unconfirmed | 390 | 1 | 1 (failed, no automatic retry) |
+| Runtime disabled | 390 | 1 | 0 |
+| Expired token | 390 | 0 | 0 |
+| Invalid phone | 390 | 0 | 0 |
+| Widget script failure | 390 | 0 | 0 |
+| JavaScript disabled | 390 | 0 | 0 |
+| Rapid double submit | 390 | 1 | 1 |
+
+No horizontal overflow, page errors or unexpected application requests. No live Gmail or Turnstile traffic; the browser script replaces the provider widget and verification response, and the Worker mock email binding never sends. The actual widget iframe, provider behavior, physical devices and full assistive technology evaluation remain open. Reproduce after `npm run verify:contact-candidate` using `scripts/qa-contact-browser.mjs`; see RELEASE_RUNBOOK.md for optional local tooling.
+
+A new audit initially reported 5 high and 3 moderate affected packages. Narrow patch override `miniflare > ws@8.23.4` reduced this to 2 high and 3 moderate (no critical), all in the previously documented Astro/SVGO selector/DOM dependency chain. No major upgrade/downgrade. Repeat before launch and explicitly assess remaining risk; the static artifact and contact Worker do not include these build-time libraries.

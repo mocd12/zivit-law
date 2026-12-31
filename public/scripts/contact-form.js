@@ -10,6 +10,7 @@
   const website = form.querySelector('[name=website]');
   let token = '', widgetId, busy = false, accepted = false;
   const setStatus = message => { status.textContent = message; };
+  setStatus('טוען את אימות האבטחה…');
   const update = () => { button.disabled = busy || accepted || !token; };
   const reset = () => {
     token = '';
