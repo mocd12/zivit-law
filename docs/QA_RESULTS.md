@@ -1,3 +1,7 @@
+> **Status update — 2026-12-31:** Historical QA evidence; not a fresh production/device test. Production deploy succeeded and operator confirmed receipt. Open accessibility, desktop/device, dependency and live SEO follow-ups are tracked in [OPEN_ITEMS.md](OPEN_ITEMS.md).
+>
+> The original record below is retained unchanged as historical evidence, not current deployment instructions.
+
 # Staging QA — 31 December 2026
 
 Scope: static staging artifact, no production release or real submissions. Baseline: staging merge 947ae2a929bad73a512625a6eb40d7cb0d670a9c. Candidate: native mobile menu disclosure and updated documentation.

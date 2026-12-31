@@ -1,3 +1,7 @@
+> **Status update — 2026-12-31:** Historical draft and review context; the production release has taken place. The current public pages are the operative site text, not a legal certification. LEG-01 through LEG-04 in [OPEN_ITEMS.md](OPEN_ITEMS.md) track final legal, retention and accessibility review.
+>
+> The original record below is retained unchanged as historical evidence, not current deployment instructions.
+
 # פרטיות ונגישות — החלטות וטיוטות לאישור
 
 31.12.2026 | לא אישור משפטי, לא אישור תקן ולא אישור השקה. הדומיין zivitlaw.co.il נרכש אך לפי דיווח המשתמש טרם Active. הטופס מושבת.

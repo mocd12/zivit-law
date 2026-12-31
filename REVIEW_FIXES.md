@@ -1,3 +1,7 @@
+> **Status update — 2026-12-31:** Historical code-review record; earlier remaining launch gates do not represent today's backlog. See [current status](docs/PROJECT_STATUS.md) and [open items](docs/OPEN_ITEMS.md). No fresh audit was performed for this documentation update.
+>
+> The original record below is retained unchanged as historical evidence, not current deployment instructions.
+
 # Review remediation — 30 December 2026
 
 The combined review branch incorporates SEO and dormant contact foundations. Nothing in this branch changes the current Worker routing, activates lead collection, creates a domain, enables tracking or authorizes production deployment. No live provider was contacted by tests.

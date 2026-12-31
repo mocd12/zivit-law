@@ -1,11 +1,13 @@
 # Zivit Law — maintenance and recovery
 
-31 December 2026. For the approved two-environment model. Production has not been provisioned. No marketing instrumentation is included.
+31 December 2026. For the approved two-environment model. Initial production deployment completed and operator confirmed contact mail receipt. Current status and open follow-ups: [PROJECT_STATUS.md](PROJECT_STATUS.md) and [OPEN_ITEMS.md](OPEN_ITEMS.md). No marketing instrumentation is included.
 
 ## Normal updates
 
-1. Branch from the latest staging commit. Batch related changes; never add secrets/client data to the public repository. Before the PR use Node 24, npm ci if needed, and run npm run build. For changes affecting the release profile, run npm run verify:release-review; for intake changes run npm run verify:contact-candidate and the optional mock browser QA.
-2. Open one PR to staging. Require the verify job before merge. The existing Cloudflare Git integration deploys staging; verify the actual build/deployment and smoke test the public test URL. The default must remain noindex and form-disabled.
+For documentation-only changes, use one PR and defer merging to the next planned staging deployment; no production release or new live contact test is needed.
+
+1. Branch from the latest staging commit. Batch related changes; never add secrets/client data to the public repository. Before the PR use Node 24, npm ci if needed, and run npm run build. For changes affecting the release profile, run npm run verify:release-review; for intake changes run npm run verify:contact-candidate; automated browser testing only if explicitly requested.
+2. Open one PR to staging. Require the verify job before merge. The existing Cloudflare Git integration deploys staging; verify the actual build/deployment and smoke test the public test URL. Staging must remain noindex and closed to real lead collection; its synthetic contact cutoff is time-bounded. Keep the UI consistent with runtime availability.
 3. For an approved production update, verify the content and relevant provider tests, then use a PR from staging to main. Do not merge main merely to test a visual change. The production build is intentionally manual; see RELEASE_RUNBOOK.md. Record the exact merged SHA, Worker version, time, release scope, verifier and previous healthy version in a private operational record when needed.
 4. After release, check HTTPS, canonical host/redirects, HTML/metadata, contact behavior, static assets and 404; confirm no staging/preview hostname became indexable. Only test leads with synthetic data. Confirm real delivery in Gmail; accepted is not delivered. Don't inspect customer inquiries in CI or include them in issue reports.
 
@@ -25,6 +27,6 @@ Use the relevant Worker only (staging or production). In Cloudflare dashboard: W
 - Monthly: review Cloudflare account/MFA/permissions, mail processing and 90-day deletion workflow in private records, service health, stale tokens and dependencies. Run npm audit and review compatible fixes; residual advisories require risk review, not blind forced upgrades.
 - When changing privacy/analytics: update actual provider inventory, purpose, disclosures and applicable consents; do not introduce advertising tracking without a separate review.
 - When changing pictures/content: check alt, licensed/approved assets, responsive layout, claim accuracy, metadata, no personal client information. Do not claim that the illustrative office exists.
-- Periodically and after substantive changes: browser and keyboard/assistive technology checks, privacy and accessibility review, test real contact delivery using fictional data.
+- Periodically and after substantive changes: manual device and keyboard/assistive technology checks (automated browser only on explicit request), privacy and accessibility review, test real contact delivery using fictional data.
 
 Reference: https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/
