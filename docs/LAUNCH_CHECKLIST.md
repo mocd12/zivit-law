@@ -16,20 +16,22 @@
 - [ ] בדיקה ידנית של תוכן באתר, במיוחד הגדרות השירות, FAQ והצהרות ביחס לתוצאות ההליך.
 - [ ] בדיקת דפדפן אמיתית: Safari iOS, Chrome Android, מחשב Chrome/Safari/Firefox לפי זמינות; 320, 375, 390, 430, 768, 1024, 1440 CSS px; 200% zoom ו-reflow ב-320px.
 - [ ] בדיקות נגישות: מקלדת, focus, escape/menu, קישור דילוג, VoiceOver/NVDA, ניגודיות בפועל, reduced motion, FAQ, מצבי שגיאה/הצלחה, ללא JS. אין להצהיר על תקן מלא לפני בדיקה מתועדת; לעיין בטופס הנציבות.
-- [ ] Lighthouse: mobile ו-desktop, שלוש הרצות ורישום חציון; יעד תכנון LCP ≤2.5s, CLS ≤0.1, INP ≤200ms בנתוני שטח כאשר יהיו (אין כרגע נתוני שטח). אלו יעדים, לא מדידה בפועל. לא להוסיף אנליטיקה כדי לבצע בדיקת מעבדה.
-- [ ] סקירת npm audit מחדש, ללא שדרוג גרסה ראשית אוטומטי. בדיקה חוזרת ב-30.12.2026 החזירה 2 high ו-3 moderate (0 critical) בשרשרת Astro/SVGO/css-select/css-what/domutils. לא תוקן באמצעות שינוי גרסה ראשית; נדרש מעקב והכרעה לפני השקה.
+- [x] Lighthouse: mobile ו-desktop, שלוש הרצות ורישום חציון (QA_RESULTS.md); יעד תכנון LCP ≤2.5s, CLS ≤0.1, INP ≤200ms בנתוני שטח כאשר יהיו (אין כרגע נתוני שטח). אלו יעדים, לא מדידה בפועל. לא להוסיף אנליטיקה כדי לבצע בדיקת מעבדה.
+- [ ] סקירת npm audit מחדש, ללא שדרוג גרסה ראשית אוטומטי. בדיקה ב-31.12.2026 זיהתה 5 high ו-3 moderate; עדכון נקודתי של ws ל-8.23.4 דרך override ל-miniflare הוריד את התוצאה ל-2 high ו-3 moderate (0 critical) בשרשרת Astro/SVGO/css-select/css-what/domutils. נדרש מעקב והכרעה לגבי השרשרת שנותרה לפני השקה; לא בוצע שינוי גרסה ראשית.
 - [x] החלטה ארכיטקטונית: שתי סביבות בלבד — Staging ו-Production. בדיקת production candidate היא Build מקומי/CI ולא סביבה שלישית.
 - [x] הדומיין נרכש ושרתי השם של Cloudflare הוזנו אצל הרשם לפי דיווח המשתמש; סטטוס Active עדיין לא אומת.
 - [x] נוצר ענף staging זהה ל-main; Draft PR הפיתוח הופנה ל-staging.
-- [x] ענף הפריסה של ה-Worker הקיים שונה ל-staging; הפריסות של PR #1 ו-#2 אומתו באתר החי. main לא שונה; preview builds מושבתים לפי הגדרת המפעיל.
-- [x] הגנות ענפים ו-CI הוגדרו לפי דיווח המפעיל; PR #1 ו-#2 עברו CI ומוזגו ל-staging בלבד. להמשיך לדרוש CI לפני כל מיזוג; PR ל-main רק מ-staging באותו מאגר ורק לאחר אישור השקה.
+- [x] ענף הפריסה של ה-Worker הקיים שונה ל-staging; הפריסות של PR #1–#3 אומתו באתר החי. main לא שונה; preview builds מושבתים לפי הגדרת המפעיל.
+- [x] הגנות ענפים ו-CI הוגדרו לפי דיווח המפעיל; PR #1–#3 עברו CI ומוזגו ל-staging בלבד. להמשיך לדרוש CI לפני כל מיזוג; PR ל-main רק מ-staging באותו מאגר ורק לאחר אישור השקה.
 
 ## ב. אחרי רכישת דומיין — בדיקות בסביבת Staging מוגנת
 
 - [ ] אימות בעלות/רישום דומיין, DNS Cloudflare, HTTPS פעיל, hostname ראשי ו-redirect מהחלופה לאחר אישור. אין לשנות MX קיים ללא בדיקה.
 - [ ] Cloudflare Email Sending: onboarding של דומיין השולח, בדיקת SPF/DKIM/DMARC ותאימות Gmail; יעד קבוע ומאומת בלבד. לא נדרש שירות בתשלום אם מגבלות המסלול החינמי מתאימות.
 - [ ] Worker קיים ל-staging ו-Worker נפרד ל-production. הגנת Access נדחתה כל עוד האתר סטטי והטופס כבוי. לפני בדיקת שליחת מייל, לאשר הגבלה מבוקרת של הטופס/סביבת הבדיקה ולהשתמש בפרטים פיקטיביים בלבד; לא להגן על כל ה-Workers בחשבון.
-- [ ] לבדוק מועמד Production עם `npm run verify:production-candidate` ללא פריסה, דומיין, אינדוקס או טופס. לאחר בדיקות ואישור, להכין config ייעודי לשחרור מ-main; לפרוס ידנית בלבד בשלב הראשון.
+- [x] מועמד Production עבר בדיקות מקומיות ו-CI עם `npm run verify:production-candidate` ללא פריסה, דומיין, אינדוקס או טופס.
+- [x] מועמד Contact מבודד: `npm run verify:contact-candidate`, dry-run עם נתונים פיקטיביים ו-12 תרחישי דפדפן מדומים. אינו הוכחה למסירת מייל בפועל.
+- [ ] לאחר בדיקות ואישור, להכין config ייעודי לשחרור מ-main; לפרוס ידנית בלבד בשלב הראשון, לפי RELEASE_RUNBOOK.md.
 - [ ] Turnstile widget נפרד לכל סביבה, מוגבל ל-hostname שלה; סוד נפרד ב-runtime Secrets, Site Key ציבורי. `CONTACT_ENABLED=false` עד בדיקה; binding EMAIL עם allowlist לשולח/מקבל, rate-limit namespace נפרד, ASSETS ו-run_worker_first ל-API. אין debug logging עם נתוני פנייה.
 - [ ] בדיקת הגדרות Cloudflare/Gmail (MFA, גישות, שמירה ומחיקה, היכן מעובד המידע, logs וספקים). קישור למסמך פרטיות מאושר והודעת יידוע לפני שליחה. אין להעביר מספרי טלפון או מידע על חובות לכלי פרסום.
 - [ ] בנייה ייעודית `dist-contact` עם `SITE_INDEXABLE=false`, בדיקת HTML/noindex/headers/CSP, ללא sitemap. הגדרת build/deploy ייעודית ומפורשת; `npm run build:raw` אינו מסלול פריסה מאושר.

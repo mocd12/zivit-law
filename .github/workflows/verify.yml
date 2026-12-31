@@ -37,3 +37,4 @@ jobs:
       - run: npm run verify:production-candidate
         env:
           WRANGLER_SEND_METRICS: "false"
+      - run: npm run verify:contact-candidate
