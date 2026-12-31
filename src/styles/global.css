@@ -132,12 +132,17 @@ details summary:after{color:#79561b}
 @media(max-width:720px){.consultation-actions{align-items:stretch}.consultation-actions .cta-caption{width:auto}.consultation-cta{min-height:50px}.credentials{margin:21px 0}.contact .channels{gap:7px}.contact .channel{font-size:14px}.contact-details{font-size:15px}}
 @media(max-width:360px){.contact .channel{font-size:12px}.consultation-cta{font-size:14px;padding-inline:12px}}
 
-/* Progressive enhancement: all navigation remains available if JS is unavailable. */
+/* Native mobile disclosure: stable first paint, including without JS.
+   Desktop and mobile navigation are mutually exclusive in the accessibility tree. */
+.mobile-menu{display:none}
 @media(max-width:720px){
-  .header:not(.nav-enhanced) .nav{flex-wrap:wrap;padding-block:8px}
-  .header:not(.nav-enhanced) .menu{display:flex;position:static;flex:0 0 100%;order:4;padding:8px 0;gap:0;border:0;box-shadow:none}
-  .header:not(.nav-enhanced) .menu a{padding:8px 0}
-  .header:not(.nav-enhanced) .mobile-toggle{display:none}
+  .desktop-menu{display:none}
+  .mobile-menu{display:block;flex:0 0 40px;padding:0;border:0;order:3}
+  .mobile-menu .mobile-toggle{display:flex;width:40px;height:40px;line-height:1;padding:0;list-style:none}
+  .mobile-menu .mobile-toggle::after{content:none}
+  .mobile-menu:not([open]) .mobile-menu-links{display:none}
+  .mobile-menu[open] .mobile-menu-links{display:flex;box-shadow:0 12px 18px #00000012}
+  .mobile-menu-links a{padding:10px 0;min-height:44px}
 }
 
 .contact .contact-intake{display:grid;gap:12px;min-width:0}.contact .contact-intake #contact-status{font-size:14px;color:var(--navy);margin:0;min-height:1.5em}.contact .contact-intake #contact-turnstile{min-width:0;max-width:100%}
