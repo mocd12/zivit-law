@@ -41,9 +41,9 @@ test('opt-in synthetic build includes form and narrow Turnstile CSP, no indexing
 });
 
 const script = readFileSync(new URL('../public/scripts/contact-form.js',import.meta.url),'utf8');
-function harness(response, {start = true} = {}) {
+function harness(response, {start = true, width = 320} = {}) {
   const button={disabled:true}, fields={disabled:true}, status={textContent:'טוען'}, name={value:'ישראל בדיקה',focus(){}}, phone={value:'050-0000000',focus(){}}, website={value:''};
-  const elements={'fieldset':fields,'button[type=submit]':button,'#contact-status':status,'[name=name]':name,'[name=phone]':phone,'[name=website]':website};
+  const elements={'#contact-turnstile':{clientWidth:width},'fieldset':fields,'button[type=submit]':button,'#contact-status':status,'[name=name]':name,'[name=phone]':phone,'[name=website]':website};
   let submit, widget, request, resetCount=0, count=0;
   const form={dataset:{contactSitekey:custom.TURNSTILE_SITE_KEY},querySelector:s=>elements[s],addEventListener:(_,fn)=>submit=fn,reportValidity:()=>true,reset(){ name.value=phone.value=''; }};
   const window={turnstile:{render:(_,opts)=>{ widget=opts; return 'widget'; },reset:()=>resetCount++}};
@@ -79,4 +79,14 @@ test('delayed widget readiness or script failure never locks editing or permits 
   h.ready();assert.equal(h.widget,widget);
   h.widget.callback('synthetic-token');assert.equal(h.button.disabled,false);
   await h.submit();assert.equal(h.count,1);
+});
+
+
+test('Turnstile is light and interaction-only, with compact fallback only on narrow forms',()=>{
+  const h=harness(()=>({}));
+  assert.equal(h.widget.appearance,'interaction-only');
+  assert.equal(h.widget.theme,'light');
+  assert.equal(h.widget.size,'normal');
+  assert.equal(harness(()=>({}),{width:270}).widget.size,'compact');
+  assert.equal(h.button.disabled,true);
 });
