@@ -3,14 +3,14 @@ import { join, resolve, sep } from 'node:path';
 
 // Checks predictable Astro-generated static HTML; not a browser/a11y audit or general HTML parser.
 const attrs = tag => Object.fromEntries([...tag.matchAll(/\s([\w:-]+)(?:\s*=\s*"([^"]*)")?/g)].map(m=>[m[1].toLowerCase(),m[2]??'']));
-const budget = { 'index.html': 100 * 1024, '404.html': 60 * 1024, 'images/zivit-hero-640.webp': 70 * 1024, 'images/zivit-hero-1120.webp': 150 * 1024, 'images/zivit-portrait-480.webp': 45 * 1024, 'images/zivit-portrait-960.webp': 120 * 1024 };
+const budget = { 'index.html': 100 * 1024, '404.html': 60 * 1024, 'privacy/index.html': 60 * 1024, 'accessibility/index.html': 60 * 1024, 'images/zivit-hero-640.webp': 70 * 1024, 'images/zivit-hero-1120.webp': 150 * 1024, 'images/zivit-portrait-480.webp': 45 * 1024, 'images/zivit-portrait-960.webp': 120 * 1024 };
 export async function validateStaticQuality(dir) {
   const sizes = {};
   for (const [file,limit] of Object.entries(budget)) {
     sizes[file] = (await stat(join(dir,file))).size;
     if (sizes[file]>limit) throw Error('Static performance budget exceeded: ' + file);
   }
-  for (const file of ['index.html','404.html']) {
+  for (const file of ['index.html','404.html','privacy/index.html','accessibility/index.html']) {
     const html = (await readFile(join(dir,file),'utf8')).replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi,'$1</script>').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'');
     const tags = [...html.matchAll(/<([a-z][\w:-]*)\b[^>]*>/gi)].map(m=>({name:m[1].toLowerCase(),a:attrs(m[0])}));
     const root = tags.find(t=>t.name==='html')?.a;
@@ -24,6 +24,10 @@ export async function validateStaticQuality(dir) {
     for (const {name,a} of tags) {
       for (const key of ['aria-controls','aria-labelledby','aria-describedby']) if (a[key]) for (const id of a[key].split(/\s+/)) if (!ids.has(id)) throw Error('Broken '+key+': '+id);
       if (name==='a'&&a.href?.startsWith('#')&&!ids.has(a.href.slice(1))) throw Error('Broken internal anchor: '+a.href);
+      if (name==='a'&&['/privacy','/accessibility'].includes(a.href)) {
+        const target=resolve(dir,'.'+a.href+'/index.html');
+        if (!(await stat(target)).isFile()) throw Error('Invalid policy link: '+a.href);
+      }
       if (name==='label'&&a.for&&!ids.has(a.for)) throw Error('Missing label target: '+a.for);
       if (name==='input'&&a.type!=='hidden'&&(!a.id||!tags.some(t=>t.name==='label'&&t.a.for===a.id))) throw Error('Unlabelled input: '+a.id);
       if (name==='img'&&(!('alt' in a)||!/^\d+$/.test(a.width??'')||!/^\d+$/.test(a.height??''))) throw Error('Image needs alt and dimensions: '+a.src);
@@ -51,6 +55,11 @@ export async function validateStaticQuality(dir) {
       }
       if (name==='link'&&['preconnect','dns-prefetch'].includes(a.rel)) throw Error('External connection hint not expected');
     }
+  }
+  for (const file of ['index.html','privacy/index.html','accessibility/index.html']) {
+    const html=await readFile(join(dir,file),'utf8');
+    for (const target of ['/privacy','/accessibility']) if (!html.includes('href="'+target+'"')) throw Error('Missing policy navigation: '+file+' → '+target);
+    if (file!=='index.html' && !html.includes('href="/"')) throw Error('Missing home link: '+file);
   }
   return sizes;
 }
