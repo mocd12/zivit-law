@@ -1,4 +1,6 @@
 ---
+import { releaseReviewConfig } from '../config/release-review';
+const releaseReview = releaseReviewConfig();
 import logoLight from "../../public/brand/logo-light.svg?raw";
 const links = [
   { url: '#services', label: 'תחומי עיסוק' },
@@ -8,7 +10,7 @@ const links = [
 ];
 ---
 <a class="skip" href="#top">דילוג לתוכן</a>
-<p class="preview-banner">סביבת בדיקה · האתר טרם אושר לפרסום</p>
+{!releaseReview && <p class="preview-banner">סביבת בדיקה · האתר טרם אושר לפרסום</p>}
 <header class="header">
   <div class="wrap nav">
     <a class="brand-link" href="#top" aria-label="זיוית כהן, ראש העמוד">

@@ -4,6 +4,7 @@ import { htmlFiles, staticCsp } from './security-headers.mjs';
 
 import { STAGING_ORIGIN } from './build-targets.mjs';
 export function stagingEnv(env = process.env) {
+  if (['SITE_RELEASE_REVIEW','SITE_RELEASE_APPROVED'].some(k=>env[k]!==undefined&&env[k]!=='false')) throw Error('Staging refuses release review');
   if (env.CONTACT_FORM_ENABLED !== undefined && env.CONTACT_FORM_ENABLED !== 'false') {
     throw Error('Staging build refuses active contact form');
   }

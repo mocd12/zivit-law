@@ -58,6 +58,8 @@ test('default staging build contains noindex everywhere, no sitemap/canonical/JS
   assert.match(html, /<nav class="menu desktop-menu"/);
   assert.match(html, /<nav class="menu mobile-menu-links"/);
   assert.doesNotMatch(html, /nav-enhanced/);
+  assert.doesNotMatch(html, /פגישת ייעוץ משפטי בתשלום/);
+  assert.match(html, /שיחה ראשונית ללא עלות/);
 });
 
 test('staging with known URL has absolute image and remains noindex', () => {

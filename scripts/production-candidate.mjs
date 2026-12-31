@@ -13,6 +13,8 @@ export const PRODUCTION_CANDIDATE_CONFIG = 'wrangler.production-candidate.jsonc'
 export function productionCandidateEnv(env = process.env) {
   for (const [key, expected] of Object.entries({
     CONTACT_FORM_ENABLED: 'false',
+    SITE_RELEASE_REVIEW: 'false',
+    SITE_RELEASE_APPROVED: 'false',
     SITE_INDEXABLE: 'false',
     SITE_URL: PRODUCTION_ORIGIN,
     CONTACT_ENABLED: 'false',
