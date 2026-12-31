@@ -1,0 +1,72 @@
+name: Deploy approved production release
+
+on:
+  workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: Exact approved main commit SHA (40 hex characters)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+concurrency:
+  group: zivit-law-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Verify exact approved source
+        env:
+          RELEASE_APPROVED_SHA: ${{ inputs.approved_sha }}
+        run: |
+          [[ "$RELEASE_APPROVED_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$RELEASE_APPROVED_SHA"
+          test "$(git branch --show-current)" = main
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm ci
+      - name: Build and validate approved release artifact
+        env:
+          RELEASE_APPROVED_SHA: ${{ inputs.approved_sha }}
+          RELEASE_CONTACT_VERIFIED: 'true'
+          RELEASE_TURNSTILE_SITE_KEY: '0x4AAAAAAHLFnMtqpZuWC7Pw'
+          RELEASE_FROM: forms@zivitlaw.co.il
+          RELEASE_RATE_LIMIT_NAMESPACE: '49862732'
+        run: npm run build:approved-release
+      - name: Prepare deployment without DNS management
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync, writeFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const path = '.wrangler/release-approved/wrangler.jsonc';
+          const config = JSON.parse(readFileSync(path,'utf8'));
+          assert.equal(config.name,'zivit-law-production');
+          assert.deepEqual(config.routes,[{pattern:'zivitlaw.co.il',custom_domain:true}]);
+          assert.equal(config.workers_dev,false);
+          assert.equal(config.preview_urls,false);
+          assert.equal(config.vars.CONTACT_ORIGIN,'https://zivitlaw.co.il');
+          // DNS is configured separately in the dashboard by an authorized operator.
+          delete config.routes;
+          config.observability = {enabled:false};
+          writeFileSync(path,JSON.stringify(config,null,2)+'\n');
+          JS
+      - name: Deploy existing production Worker only
+        env:
+          CLOUDFLARE_ACCOUNT_ID: b384714d903f930d172b9fd0afa62d2d
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_DEPLOY_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          npx wrangler deploy --config .wrangler/release-approved/wrangler.jsonc --no-autoconfig
