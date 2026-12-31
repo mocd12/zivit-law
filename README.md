@@ -45,6 +45,7 @@ review, connect a custom domain, and test all features on desktop and mobile.
 
 ## Launch preparation
 - [Launch checklist](docs/LAUNCH_CHECKLIST.md) — pre-domain, custom-domain integration, and launch gates.
-- [Release runbook](docs/RELEASE_RUNBOOK.md) — batch configuration and validation steps; `npm run verify:contact-candidate` dry-runs the active form and API with synthetic-only configuration, no deployment.
+- [Final content review](docs/FINAL_CONTENT_REVIEW.md) and [maintenance/rollback](docs/MAINTENANCE.md).
+- [Release runbook](docs/RELEASE_RUNBOOK.md) — batch configuration and validation steps; `npm run verify:contact-candidate` dry-runs the active form and API with synthetic-only configuration, no deployment. `npm run verify:release-review` verifies the proposed launch presentation and SEO locally. The approval-gated `npm run build:approved-release` generates a local artifact/config and dry-runs only; no live deployment or auto-production trigger.
 - [Privacy/accessibility drafts](docs/PRIVACY_ACCESSIBILITY_DRAFT.md) — draft pages are served at /privacy and /accessibility in staging only; not an accessibility certification.
 - The staging build also runs targeted static quality and raw asset size checks. Lab browser results are recorded in docs/QA_RESULTS.md; real-device and assistive-technology testing remain separate manual gates.

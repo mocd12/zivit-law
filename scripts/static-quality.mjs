@@ -4,7 +4,7 @@ import { join, resolve, sep } from 'node:path';
 // Checks predictable Astro-generated static HTML; not a browser/a11y audit or general HTML parser.
 const attrs = tag => Object.fromEntries([...tag.matchAll(/\s([\w:-]+)(?:\s*=\s*"([^"]*)")?/g)].map(m=>[m[1].toLowerCase(),m[2]??'']));
 const budget = { 'index.html': 100 * 1024, '404.html': 60 * 1024, 'privacy/index.html': 60 * 1024, 'accessibility/index.html': 60 * 1024, 'images/zivit-hero-640.webp': 70 * 1024, 'images/zivit-hero-1120.webp': 150 * 1024, 'images/zivit-portrait-480.webp': 45 * 1024, 'images/zivit-portrait-960.webp': 120 * 1024 };
-export async function validateStaticQuality(dir) {
+export async function validateStaticQuality(dir, {canonicalOrigin} = {}) {
   const sizes = {};
   for (const [file,limit] of Object.entries(budget)) {
     sizes[file] = (await stat(join(dir,file))).size;
@@ -34,6 +34,10 @@ export async function validateStaticQuality(dir) {
       if (['iframe','object','embed'].includes(name)) throw Error('Unexpected embedded content in staging: '+name);
       const url = name==='link'?a.href:['img','script','source','audio','video'].includes(name)?a.src:undefined;
       if (url!==undefined) {
+        if (name==='link' && a.rel==='canonical') {
+          if (file!=='index.html' || !canonicalOrigin || url!==canonicalOrigin+'/') throw Error('Unexpected canonical: '+url);
+          continue;
+        }
         if (!url.startsWith('/')||url.startsWith('//')) throw Error('Unexpected external or relative resource: '+url);
         const target=resolve(dir,'.'+url.split(/[?#]/)[0]);
         if (!target.startsWith(resolve(dir)+sep)||!(await stat(target)).isFile()) throw Error('Invalid asset: '+url);

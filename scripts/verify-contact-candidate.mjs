@@ -15,7 +15,7 @@ const siteKey = '0xSyntheticPublicKeyForTests';
 
 export function contactCandidateEnv(inherited = process.env) {
   // Do not inherit real credentials or deployment switches, even accidentally.
-  for (const key of ['SITE_URL','SITE_INDEXABLE','CONTACT_FORM_ENABLED','CONTACT_ENABLED','TURNSTILE_SITE_KEY','TURNSTILE_SECRET','CONTACT_ORIGIN','CONTACT_FROM']) {
+  for (const key of ['SITE_RELEASE_REVIEW','SITE_RELEASE_APPROVED','SITE_URL','SITE_INDEXABLE','CONTACT_FORM_ENABLED','CONTACT_ENABLED','TURNSTILE_SITE_KEY','TURNSTILE_SECRET','CONTACT_ORIGIN','CONTACT_FROM']) {
     if (inherited[key] !== undefined) throw Error('Contact candidate refuses inherited ' + key);
   }
   const sanitized={...inherited};
