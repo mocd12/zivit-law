@@ -42,6 +42,12 @@ test('default staging build contains noindex everywhere, no sitemap/canonical/JS
   const html = get('dist/index.html');
   assert.match(html, /name="robots" content="noindex,nofollow"/);
   assert.match(get('dist/404.html'), /name="robots" content="noindex,nofollow"/);
+  for (const path of ['privacy','accessibility']) {
+    const page=get('dist/'+path+'/index.html');
+    assert.match(page,/name="robots" content="noindex,nofollow"/);
+    assert.match(page,/טיוטה לעיון/);
+    assert.match(html,new RegExp('href="/'+path+'"'));
+  }
   assert.match(get('dist/_headers'), /X-Robots-Tag: noindex, nofollow/);
   assert.match(get('dist/robots.txt'), /Allow: \//);
   assert.ok(!existsSync(resolve('dist/sitemap.xml')));
