@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "zivit-law-production",
+  "compatibility_date": "2026-12-28",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [],
+  "assets": {
+    "directory": "./dist-production-candidate",
+    "not_found_handling": "404-page"
+  }
+}
