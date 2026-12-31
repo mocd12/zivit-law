@@ -44,6 +44,10 @@
         setStatus('הבקשה נקלטה לשליחה. תודה על הפנייה.');
       } else if (response.status === 502 || response.status === 408) {
         setStatus('לא ניתן לאשר את השליחה. כדי להימנע מפנייה כפולה, מומלץ לפנות בטלפון או ב־WhatsApp.');
+      } else if (body.code === 'test_window_closed') {
+        setStatus('חלון הבדיקה הסתיים. לא נשלחה פנייה.');
+      } else if (body.code === 'test_data_only') {
+        setStatus('בסביבת הבדיקה ניתן לשלוח רק את הפרטים הפיקטיביים שמופיעים מעל הכפתור.');
       } else if (response.status === 429) {
         setStatus('בוצעו יותר מדי ניסיונות. אפשר להמתין דקה או לפנות בטלפון.');
       } else {

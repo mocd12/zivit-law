@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/build-staging.mjs",
+    "build": "node scripts/build-staging.mjs && node scripts/build-staging-contact.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "cf:dev": "wrangler dev",
@@ -15,7 +15,8 @@
     "verify:production-candidate": "node scripts/build-production-candidate.mjs --dry-run",
     "verify:contact-candidate": "node scripts/verify-contact-candidate.mjs",
     "verify:release-review": "node scripts/verify-release-review.mjs",
-    "build:approved-release": "node scripts/build-approved-release.mjs"
+    "build:approved-release": "node scripts/build-approved-release.mjs",
+    "build:staging-contact": "node scripts/build-staging-contact.mjs"
   },
   "engines": {
     "node": ">=24 <25"

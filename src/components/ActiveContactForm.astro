@@ -1,9 +1,14 @@
 ---
 interface Props { siteKey: string }
 const { siteKey } = Astro.props;
+import { seoConfig } from '../config/seo';
+import { stagingContactOrigin, stagingTestName, stagingTestPhone } from '../config/staging-test';
+const testing = !seoConfig().indexable;
+const liveStaging = seoConfig().origin === stagingContactOrigin;
 import { contact } from '../content/site';
 ---
 <form class="contact-intake" data-contact-sitekey={siteKey} method="post" action="/api/contact" aria-describedby="contact-form-note" autocomplete="on">
+  {testing && <p role="note">בדיקה בלבד — יש להזין פרטים פיקטיביים, לא פרטי לקוחות.{liveStaging && <> לצורך הבדיקה הזינו שם: {stagingTestName}, טלפון: <bdi>{stagingTestPhone}</bdi>.</>}</p>}
   <fieldset disabled>
     <div class="contact-field">
       <label for="contact-name">שם מלא</label>

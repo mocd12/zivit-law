@@ -56,3 +56,7 @@ A new audit initially reported 5 high and 3 moderate affected packages. Narrow p
 ## Local release review — 31 December 2026
 
 All 41 automated tests passed, including confirmation that the paid-meeting note is absent and the free initial call remains. Default staging build, static production candidate dry-run, contact candidate dry-run and synthetic release review build/dry-run passed. The release presentation removes preview markers and uses the final canonical URL only in an isolated local artifact. This is not a deployed or approved release, and real provider configuration, email delivery and DNS remain unverified. The final approved-release command was unit-tested, not executed against the real account.
+
+## Live staging integration candidate — 31 December 2026
+
+Local build passed (44 tests, zero Astro errors/warnings) and actual staging config/assets bundled under Wrangler dry-run. The test accepts only one fixed synthetic name/phone, closes automatically at 12:30 Israel time, retains noindex, turns off alternate Worker URLs, and marks test messages. The public staging access exception was requested by the user; no IP allowlist or Zero Trust. Actual provider acceptance and delivery remain to be verified after deployment; no genuine client data was submitted.

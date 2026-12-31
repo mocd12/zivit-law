@@ -38,7 +38,7 @@ export function contactCandidateConfig() {
   };
 }
 
-export async function validateContactCandidate(dir) {
+export async function validateContactCandidate(dir, {expectedOrigin=origin, expectedSiteKey=siteKey}={}) {
   const headers = await readFile(join(dir,'_headers'),'utf8');
   const csp = await staticCsp(dir);
   const expectedHeaders = ['/*','  X-Robots-Tag: noindex, nofollow','  X-Content-Type-Options: nosniff',
@@ -57,10 +57,10 @@ export async function validateContactCandidate(dir) {
       throw Error('Contact form on non-home page');
   }
   const home=await readFile(join(dir,'index.html'),'utf8');
-  if(!home.includes('data-contact-sitekey="'+siteKey+'"') || !home.includes('action="/api/contact"') ||
+  if(!home.includes('data-contact-sitekey="'+expectedSiteKey+'"') || !home.includes('action="/api/contact"') ||
     !home.includes('<fieldset disabled') || !home.includes('src="/scripts/contact-form.js"') ||
-    !home.includes('id="contact-form-note"') || !home.includes('property="og:url" content="'+origin+'/"'))
-    throw Error('Missing synthetic form or origin');
+    !home.includes('id="contact-form-note"') || !home.includes('property="og:url" content="'+expectedOrigin+'/"'))
+    throw Error('Missing expected contact form or origin');
   return validateStaticQuality(dir);
 }
 
