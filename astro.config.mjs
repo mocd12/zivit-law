@@ -1,18 +1,21 @@
 import { defineConfig } from 'astro/config';
 import { readFile, writeFile, rm } from 'node:fs/promises';
+import { releasePresentationMode } from './src/config/release-review.ts';
 import { seoConfig } from './src/config/seo.ts';
 import { contactFormConfig } from './src/config/contact-form.ts';
 import { staticCsp } from './scripts/security-headers.mjs';
+import { buildOutput } from './scripts/build-targets.mjs';
 import { fileURLToPath } from 'node:url';
 
 const seo = seoConfig();
 const intake = contactFormConfig();
+const releaseMode = releasePresentationMode();
 
 export default defineConfig({
   output: 'static',
   site: seo.origin,
   // Never overwrite the directory consumed by the current staging Worker.
-  outDir: intake.enabled ? './dist-contact' : seo.indexable ? './dist-production' : './dist',
+  outDir: buildOutput(seo, intake, releaseMode),
   integrations: [{
     name: 'zivit-static-seo',
     hooks: {

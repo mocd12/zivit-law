@@ -28,6 +28,9 @@ test('opt-in synthetic build includes form and narrow Turnstile CSP, no indexing
     const headers = readFileSync(join(dir,'_headers'),'utf8');
     assert.match(html,/data-contact-sitekey="0xSyntheticPublicKeyForTests"/);
     assert.match(html,/<fieldset disabled/);
+    assert.match(html,/id="contact-form-note"/);
+    assert.match(html,/href="\/privacy"/);
+    assert.ok(html.indexOf('id="contact-form-note"') < html.indexOf('type="submit"'));
     assert.match(html,/src="\/scripts\/contact-form.js"/);
     assert.match(headers,/script-src [^;]*https:\/\/challenges\.cloudflare\.com/);
     assert.match(headers,/frame-src https:\/\/challenges\.cloudflare\.com/);
@@ -38,15 +41,15 @@ test('opt-in synthetic build includes form and narrow Turnstile CSP, no indexing
 });
 
 const script = readFileSync(new URL('../public/scripts/contact-form.js',import.meta.url),'utf8');
-function harness(response) {
+function harness(response, {start = true, width = 320} = {}) {
   const button={disabled:true}, fields={disabled:true}, status={textContent:'טוען'}, name={value:'ישראל בדיקה',focus(){}}, phone={value:'050-0000000',focus(){}}, website={value:''};
-  const elements={'fieldset':fields,'button[type=submit]':button,'#contact-status':status,'[name=name]':name,'[name=phone]':phone,'[name=website]':website};
+  const elements={'#contact-turnstile':{clientWidth:width},'fieldset':fields,'button[type=submit]':button,'#contact-status':status,'[name=name]':name,'[name=phone]':phone,'[name=website]':website};
   let submit, widget, request, resetCount=0, count=0;
   const form={dataset:{contactSitekey:custom.TURNSTILE_SITE_KEY},querySelector:s=>elements[s],addEventListener:(_,fn)=>submit=fn,reportValidity:()=>true,reset(){ name.value=phone.value=''; }};
-  const window={turnstile:{ready:fn=>fn(),render:(_,opts)=>{ widget=opts; return 'widget'; },reset:()=>resetCount++}};
-  const document={querySelector:()=>form,createElement:()=>({addEventListener:(event,fn)=>{if(event==='load')document.load=fn;}}),head:{append:()=>document.load()}};
-  runInNewContext(script,{window,document,AbortSignal,fetch:async(url,opts)=>{count++; request={url,opts}; return response();}});
-  return {button,fields,status,name,phone,widget,submit:()=>submit({preventDefault(){}}),get request(){return request;},get count(){return count;},get resetCount(){return resetCount;}};
+  const window={turnstile:{render:(_,opts)=>{ widget=opts; return 'widget'; },reset:()=>resetCount++}};
+  const document={querySelector:()=>form,createElement:()=>({addEventListener:(event,fn)=>{if(event==='error')document.error=fn;}}),head:{append:()=>{if(start)window.zivitTurnstileLoaded();}}};
+  runInNewContext(script,{window,document,AbortSignal,setTimeout:()=>1,clearTimeout:()=>{},fetch:async(url,opts)=>{count++; request={url,opts}; return response();}});
+  return {button,fields,status,name,phone,get widget(){return widget;},ready:()=>window.zivitTurnstileLoaded(),fail:()=>document.error(),submit:()=>submit({preventDefault(){}}),get request(){return request;},get count(){return count;},get resetCount(){return resetCount;}};
 }
 test('client refuses submit before token, sends one same-origin JSON request, disables on acceptance', async()=>{
   const h=harness(()=>({status:202,json:async()=>({code:'accepted'})}));
@@ -62,4 +65,28 @@ test('client does not auto-retry on uncertain delivery; resets token and reports
   h.widget.callback('synthetic-token'); await h.submit(); assert.equal(h.count,1);
   assert.equal(h.button.disabled,true); assert.equal(h.resetCount,1); assert.match(h.status.textContent,/פנייה כפולה/);
   await h.submit(); assert.equal(h.count,1);
+});
+
+test('delayed widget readiness or script failure never locks editing or permits unverified send',async()=>{
+  const h=harness(()=>({status:202,json:async()=>({code:'accepted'})}),{start:false});
+  assert.equal(h.fields.disabled,false);
+  assert.equal(h.button.disabled,true);
+  assert.equal(h.widget,undefined);
+  await h.submit();assert.equal(h.count,0);
+  h.fail();assert.equal(h.fields.disabled,false);assert.equal(h.button.disabled,true);
+  assert.match(h.status.textContent,/האימות אינו זמין/);
+  h.ready();assert.ok(h.widget);const widget=h.widget;
+  h.ready();assert.equal(h.widget,widget);
+  h.widget.callback('synthetic-token');assert.equal(h.button.disabled,false);
+  await h.submit();assert.equal(h.count,1);
+});
+
+
+test('Turnstile is light and interaction-only, with compact fallback only on narrow forms',()=>{
+  const h=harness(()=>({}));
+  assert.equal(h.widget.appearance,'interaction-only');
+  assert.equal(h.widget.theme,'light');
+  assert.equal(h.widget.size,'normal');
+  assert.equal(harness(()=>({}),{width:270}).widget.size,'compact');
+  assert.equal(h.button.disabled,true);
 });

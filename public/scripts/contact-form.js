@@ -10,7 +10,12 @@
   const website = form.querySelector('[name=website]');
   let token = '', widgetId, busy = false, accepted = false;
   const setStatus = message => { status.textContent = message; };
+  setStatus('טוען את אימות האבטחה…');
   const update = () => { button.disabled = busy || accepted || !token; };
+  // Editing does not need a challenge token; actual submission always does.
+  // Without this local script the HTML remains disabled (no-JS fail closed).
+  fields.disabled = false;
+  update();
   const reset = () => {
     token = '';
     update();
@@ -43,6 +48,10 @@
         setStatus('הבקשה נקלטה לשליחה. תודה על הפנייה.');
       } else if (response.status === 502 || response.status === 408) {
         setStatus('לא ניתן לאשר את השליחה. כדי להימנע מפנייה כפולה, מומלץ לפנות בטלפון או ב־WhatsApp.');
+      } else if (body.code === 'test_window_closed') {
+        setStatus('חלון הבדיקה הסתיים. לא נשלחה פנייה.');
+      } else if (body.code === 'test_data_only') {
+        setStatus('בסביבת הבדיקה ניתן לשלוח רק את הפרטים הפיקטיביים שמופיעים מעל הכפתור.');
       } else if (response.status === 429) {
         setStatus('בוצעו יותר מדי ניסיונות. אפשר להמתין דקה או לפנות בטלפון.');
       } else {
@@ -55,28 +64,38 @@
       if (!accepted) reset(); else update();
     }
   });
-  const unavailable = () => { token = ''; update(); if (!busy && !accepted) setStatus('האימות אינו זמין. ניתן לפנות בטלפון או ב־WhatsApp.'); };
-  const script = document.createElement('script');
-  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-  script.async = true;
-  script.addEventListener('error', unavailable);
-  script.addEventListener('load', () => {
+  let rendered = false;
+  let loadingTimer;
+  const unavailable = () => {
+    clearTimeout(loadingTimer);
+    token = ''; update();
+    if (!busy && !accepted) setStatus('האימות אינו זמין. ניתן לפנות בטלפון או ב־WhatsApp.');
+  };
+  // Turnstile calls this named function when its API is ready. A script element
+  // load event alone can occur while the API is still initializing.
+  window.zivitTurnstileLoaded = () => {
+    if (rendered) return;
+    clearTimeout(loadingTimer);
     try {
-      if (!window.turnstile) { unavailable(); return; }
-      window.turnstile.ready(() => {
-        try {
-          fields.disabled = false;
-          widgetId = window.turnstile.render('#contact-turnstile', {
-            sitekey: form.dataset.contactSitekey, action: 'contact', size: 'flexible',
-            'response-field': false,
-            callback: value => { token = value; update(); if (!busy && !accepted && status.textContent.includes('טוען')) setStatus(''); },
-            'expired-callback': () => { token = ''; update(); if (!busy && !accepted) setStatus('תוקף האימות פג. יש להמתין לאימות חוזר.'); },
-            'error-callback': unavailable,
-            'timeout-callback': unavailable,
-          });
-        } catch { fields.disabled = true; unavailable(); }
+      if (typeof window.turnstile?.render !== 'function') { unavailable(); return; }
+      rendered = true;
+      setStatus('טוען את אימות האבטחה…');
+      const width = form.querySelector('#contact-turnstile')?.clientWidth;
+      widgetId = window.turnstile.render('#contact-turnstile', {
+        sitekey: form.dataset.contactSitekey, action: 'contact',
+        appearance: 'interaction-only', theme: 'light', size: width > 0 && width < 300 ? 'compact' : 'normal',
+        'response-field': false,
+        callback: value => { token = value; update(); if (!busy && !accepted && /טוען את אימות|תוקף האימות פג|האימות אינו זמין/.test(status.textContent)) setStatus(''); },
+        'expired-callback': () => { token = ''; update(); if (!busy && !accepted) setStatus('תוקף האימות פג. יש להמתין לאימות חוזר.'); },
+        'error-callback': unavailable,
+        'timeout-callback': unavailable,
       });
     } catch { unavailable(); }
-  });
+  };
+  const script = document.createElement('script');
+  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=zivitTurnstileLoaded';
+  script.async = true;
+  script.addEventListener('error', unavailable);
+  loadingTimer = setTimeout(unavailable, 15000);
   document.head.append(script);
 })();

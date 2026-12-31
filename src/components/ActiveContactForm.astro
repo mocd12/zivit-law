@@ -1,8 +1,14 @@
 ---
 interface Props { siteKey: string }
 const { siteKey } = Astro.props;
+import { seoConfig } from '../config/seo';
+import { stagingContactOrigin, stagingTestName, stagingTestPhone } from '../config/staging-test';
+const testing = !seoConfig().indexable;
+const liveStaging = seoConfig().origin === stagingContactOrigin;
+import { contact } from '../content/site';
 ---
 <form class="contact-intake" data-contact-sitekey={siteKey} method="post" action="/api/contact" aria-describedby="contact-form-note" autocomplete="on">
+  {testing && <p role="note">בדיקה בלבד — יש להזין פרטים פיקטיביים, לא פרטי לקוחות.{liveStaging && <> לצורך הבדיקה הזינו שם: {stagingTestName}, טלפון: <bdi>{stagingTestPhone}</bdi>.</>}</p>}
   <fieldset disabled>
     <div class="contact-field">
       <label for="contact-name">שם מלא</label>
@@ -13,11 +19,13 @@ const { siteKey } = Astro.props;
       <input id="contact-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="050-0000000" required maxlength="32" />
     </div>
     <div hidden aria-hidden="true"><label for="contact-website">אתר</label><input id="contact-website" name="website" tabindex="-1" autocomplete="off" /></div>
-    <div id="contact-turnstile"></div>
+    <div class="contact-verification">
+      <div id="contact-turnstile"></div>
+      <small id="contact-form-note">מסירת השם והטלפון היא מרצונכם, לצורך תיאום שיחת היכרות עם עו״ד זיוית כהן. ללא הפרטים לא ניתן לשלוח פנייה בטופס; אפשר לפנות בטלפון <a href={contact.tel}><bdi>{contact.phone}</bdi></a>. הפרטים יועברו באמצעות Cloudflare ו־Google Gmail לצורך טיפול בפנייה. לזכויות עיון ותיקון ולפרטי קשר נוספים ראו <a href="/privacy">מדיניות הפרטיות</a>. אין למסור מידע משפטי או פיננסי רגיש.</small>
+    </div>
     <button type="submit" class="btn btn-navy" disabled>חזרו אליי</button>
   </fieldset>
-  <small id="contact-form-note">הפרטים ישמשו ליצירת קשר. אין לצרף מידע משפטי או פיננסי רגיש.</small>
-  <p id="contact-status" role="status" aria-live="polite">טוען את אימות האבטחה…</p>
+  <p id="contact-status" role="status" aria-live="polite">יש להמתין לאימות האבטחה לפני השליחה.</p>
   <noscript><small>הטופס דורש JavaScript. ניתן לפנות בטלפון או ב־WhatsApp.</small></noscript>
 </form>
 <script is:inline src="/scripts/contact-form.js" defer></script>

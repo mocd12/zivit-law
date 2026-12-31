@@ -1,4 +1,5 @@
 import { apiResponse as response } from './response.ts';
+import { stagingContactOrigin, stagingTestName, stagingTestPhone } from '../src/config/staging-test.ts';
 
 // A4 contact API foundation. Not wired to the live deployment until configured.
 const DESTINATION = 'zivit.law@gmail.com';
@@ -8,6 +9,7 @@ type EmailResult = { messageId?: string };
 export interface ContactEnv {
   CONTACT_ENABLED?: string;
   CONTACT_ORIGIN?: string;
+  CONTACT_TEST_UNTIL?: string;
   CONTACT_FROM?: string;
   TURNSTILE_SECRET?: string;
   CONTACT_RATE_LIMIT?: { limit(input: { key: string }): Promise<{ success: boolean }> };
@@ -82,6 +84,11 @@ export async function handleContact(request: Request, env: ContactEnv, verify: V
   try { origin = new URL(env.CONTACT_ORIGIN); } catch { return response(503,'contact_unavailable'); }
   if (origin.protocol !== 'https:' || origin.origin !== env.CONTACT_ORIGIN ||
       /(?:^|\.)(workers\.dev|pages\.dev|localhost)$/i.test(origin.hostname)) return response(503,'contact_unavailable');
+  const isStaging = origin.origin === stagingContactOrigin;
+  if (isStaging) {
+    const cutoff = Date.parse(env.CONTACT_TEST_UNTIL ?? '');
+    if (!Number.isFinite(cutoff) || Date.now() >= cutoff) return response(503,'test_window_closed');
+  }
   if (request.headers.get('Origin') !== origin.origin || new URL(request.url).origin !== origin.origin) return response(403,'invalid_origin');
   if (request.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') return response(415,'unsupported_media_type');
   const ip = request.headers.get('CF-Connecting-IP');
@@ -100,6 +107,9 @@ export async function handleContact(request: Request, env: ContactEnv, verify: V
   }
   const lead = validLead(raw);
   if (!lead) return response(400,'invalid_fields');
+  // Staging can send only an explicitly synthetic lead. Never deliver real client details from staging.
+  if (isStaging && (lead.name !== stagingTestName || lead.phone !== stagingTestPhone))
+    return response(400,'test_data_only');
   try {
     const verdict = await within((async () => {
       const result = await verify('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
@@ -115,7 +125,7 @@ export async function handleContact(request: Request, env: ContactEnv, verify: V
   try {
     const time = new Intl.DateTimeFormat('he-IL',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Jerusalem'}).format(new Date());
     const result = await within(env.EMAIL.send({
-      to:DESTINATION,from:env.CONTACT_FROM,subject:'פנייה חדשה מאתר המשרד',
+      to:DESTINATION,from:env.CONTACT_FROM,subject:isStaging?'[בדיקה] פנייה מאתר המשרד':'פנייה חדשה מאתר המשרד',
       text: ['התקבלה בקשה לתיאום שיחת ייעוץ ראשונית.','',`שם: ${lead.name}`,`טלפון: ${lead.phone}`,`מועד: ${time}`,'','הודעה אוטומטית מאתר זיוית כהן'].join('\n')
     }), timeouts.email, 'email_timeout');
     if (!result?.messageId) return response(502,'delivery_unconfirmed');

@@ -39,7 +39,7 @@ One recipient only: `zivit.law@gmail.com`. No WhatsApp notifications, no CRM, no
 }
 ```
 
-The example uses staging assets; a separate production Worker must point to dist-production and the approved host. The hostname, sender, namespace number, and enabled flag are placeholders. Keep `CONTACT_ENABLED=false` until all checks pass. Known Cloudflare preview domains are rejected even when enabled; integration-test with mocks until a real approved host exists. Retain existing Worker name, compatibility date, and noindex headers during staging. Configure `TURNSTILE_SECRET` using the Worker secret mechanism. Do not send real emails in local tests; use mocks.
+This illustrative example must not be deployed as written. Keep the existing public staging Worker on dist. A separate custom-domain Worker with the enabled form must point to dist-contact (the output selected by CONTACT_FORM_ENABLED=true), never dist or dist-production. A static-only indexable build without a form uses dist-production. The hostname, sender, namespace number, and enabled flag are placeholders. Keep `CONTACT_ENABLED=false` until all checks pass. Known Cloudflare preview domains are rejected even when enabled; integration-test with mocks until a real approved host exists. Retain existing Worker name, compatibility date, and noindex headers during staging. Configure `TURNSTILE_SECRET` using the Worker secret mechanism. Do not send real emails in local tests; use mocks.
 
 ## API contract
 
@@ -55,7 +55,7 @@ Returns JSON code with status 202 accepted (provider accepted message, not guara
 
 ## Remaining integration
 
-Implement real form markup, validation and accessible status/error region; embed Turnstile with site key and action; send name/phone/token via POST; never send these values to analytics. Review the CSP generated from static HTML and add narrowly scoped Turnstile origins when integrating; test actual responses. Link approved privacy statement. Enable form only alongside valid config and consent to launch. Confirm that accepted messages reach the Gmail inbox (including spam check) and review Email Service activity: acceptance, delivery and bounce/rejection are distinct. Test failure cases, mobile and keyboard access. Testing at real scale, quotas and abuse protection is outstanding.
+The opt-in form, client-side validation/status region, Turnstile action and same-origin JSON POST are implemented and covered by mocked tests. They remain disabled in the public staging build. Never send form values to analytics. Verify the generated CSP and real Turnstile, error and success behavior on the approved custom-domain test deployment. Link approved privacy statement. Enable form only alongside valid config and consent to launch. Confirm that accepted messages reach the Gmail inbox (including spam check) and review Email Service activity: acceptance, delivery and bounce/rejection are distinct. Test failure cases, mobile and keyboard access. Testing at real scale, quotas and abuse protection is outstanding.
 
 ## Run development tests
 
@@ -75,3 +75,7 @@ The mailbox owner reported verifying `zivit.law@gmail.com`. Staging Turnstile wi
 The opt-in client component uses explicit rendering and `action: contact`, bounded same-origin JSON POST, no logging or persistence, no automatic resend, and resets challenges after failures. The CSP allows the Turnstile script/frame origin only for the opt-in form. Normal `npm run build` refuses `CONTACT_FORM_ENABLED=true`; the public preview retains the disabled mockup and the API remains unbound. The Worker still rejects preview domains. No public test lead collection or mail is enabled.
 
 Future custom-domain integration uses `CONTACT_FORM_ENABLED=true`, `SITE_URL=https://<approved-domain>` and `TURNSTILE_SITE_KEY=<separate-custom-domain-public-key>` with `npm run build:raw` (output `dist-contact`, never `dist`). This is not a deploy command. A real custom-domain widget and privacy text, matching Worker origin/secret/bindings and a separate explicitly reviewed deployment configuration are required. For a noindex integration build keep `SITE_INDEXABLE=false`. Do not use the staging site key for the custom domain. Tests use synthetic keys and mocked browser/transport; real Turnstile and Gmail delivery remain unverified. Cloudflare documentation as of Dec 29 requires sending-domain onboarding; no-domain sending is not assumed available.
+
+## Offline integration gate (31 December 2026)
+
+Run `npm run verify:contact-candidate` for isolated synthetic active-form HTML/CSP, actual Worker bundle and binding schema dry-run. It writes only under ignored `.wrangler/contact-candidate/`, with no routes, no real secret, no remote binding, reserved .example origin and runtime API disabled. Never deploy the generated config. Browser QA with intercepted verification and email is documented in [QA results](../docs/QA_RESULTS.md). For actual account configuration after domain activation see [release runbook](../docs/RELEASE_RUNBOOK.md). The real test remains blocked until domain, sender, restricted staging access and separate secrets/keys are verified.

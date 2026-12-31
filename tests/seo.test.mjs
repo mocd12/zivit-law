@@ -42,11 +42,24 @@ test('default staging build contains noindex everywhere, no sitemap/canonical/JS
   const html = get('dist/index.html');
   assert.match(html, /name="robots" content="noindex,nofollow"/);
   assert.match(get('dist/404.html'), /name="robots" content="noindex,nofollow"/);
+  for (const path of ['privacy','accessibility']) {
+    const page=get('dist/'+path+'/index.html');
+    assert.match(page,/name="robots" content="noindex,nofollow"/);
+    assert.match(page,/טיוטה לעיון/);
+    assert.match(html,new RegExp('href="/'+path+'"'));
+  }
   assert.match(get('dist/_headers'), /X-Robots-Tag: noindex, nofollow/);
   assert.match(get('dist/robots.txt'), /Allow: \//);
   assert.ok(!existsSync(resolve('dist/sitemap.xml')));
   assert.doesNotMatch(html, /rel="canonical"|application\/ld\+json|property="og:image"/);
   assert.match(html, /property="og:title"/);
+  // The initial mobile disclosure must be closed in HTML, independent of JS.
+  assert.match(html, /<details class="mobile-menu">\s*<summary class="mobile-toggle"/);
+  assert.match(html, /<nav class="menu desktop-menu"/);
+  assert.match(html, /<nav class="menu mobile-menu-links"/);
+  assert.doesNotMatch(html, /nav-enhanced/);
+  assert.doesNotMatch(html, /פגישת ייעוץ משפטי בתשלום/);
+  assert.match(html, /שיחה ראשונית ללא עלות/);
 });
 
 test('staging with known URL has absolute image and remains noindex', () => {

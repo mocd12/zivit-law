@@ -25,8 +25,29 @@ test('artifact gate checks headers, SEO and exact CSP hashes',async()=>{
     assert.ok(csp.includes(hashSource('const ok=1;')));
     assert.ok(csp.includes(hashSource('p{color:red}')));
     assert.ok(csp.includes("frame-ancestors 'none'"));
-    await writeFile(join(dir,'_headers'),'/*\n  X-Robots-Tag: noindex, nofollow\n  Content-Security-Policy: '+csp+'\n');
+    const headers='/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: '+csp+'\n  X-Frame-Options: DENY\n';
+    await writeFile(join(dir,'_headers'),headers);
     await validateStaging(dir);
+    // Rules affecting the same path can override/detach headers. The gate
+    // accepts only the generated profile, not a substring of the CSP.
+    for (const altered of [
+      headers.replace(csp,csp+"; upgrade-insecure-requests"),
+      headers+' /index.html\n  ! X-Robots-Tag\n',
+      headers+'  Content-Security-Policy: default-src *\n',
+      headers.replace('  X-Robots-Tag','X-Robots-Tag'),
+    ]) {
+      await writeFile(join(dir,'_headers'),altered);
+      await assert.rejects(validateStaging(dir),/headers/);
+    }
+    await writeFile(join(dir,'_headers'),headers);
+    await writeFile(join(dir,'robots.txt'),'User-agent: *\nAllow: /\nUser-agent: Googlebot\nDisallow: /\n');
+    await assert.rejects(validateStaging(dir),/robots.txt/);
+    await writeFile(join(dir,'robots.txt'),'User-agent: *\nAllow: /\n');
+    await writeFile(join(dir,'404.html'),'<meta name="robots" content="noindex,nofollow"><form action="/api/contact"></form>');
+    await assert.rejects(validateStaging(dir),/Contact form/);
+    await writeFile(join(dir,'404.html'),'<meta name="robots" content="noindex,nofollow"><meta name="robots" content="index,follow">');
+    await assert.rejects(validateStaging(dir),/HTML/);
+    await writeFile(join(dir,'404.html'),'<meta name="robots" content="noindex,nofollow">');
     await writeFile(join(dir,'index.html'),home.replace('noindex,nofollow','index,follow'));
     await assert.rejects(validateStaging(dir));
     await writeFile(join(dir,'index.html'),home.replace('const ok=1;','const ok=2;'));
