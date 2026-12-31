@@ -1,6 +1,7 @@
 ---
 interface Props { siteKey: string }
 const { siteKey } = Astro.props;
+import { contact } from '../content/site';
 ---
 <form class="contact-intake" data-contact-sitekey={siteKey} method="post" action="/api/contact" aria-describedby="contact-form-note" autocomplete="on">
   <fieldset disabled>
@@ -14,9 +15,9 @@ const { siteKey } = Astro.props;
     </div>
     <div hidden aria-hidden="true"><label for="contact-website">אתר</label><input id="contact-website" name="website" tabindex="-1" autocomplete="off" /></div>
     <div id="contact-turnstile"></div>
+    <small id="contact-form-note">מסירת השם והטלפון היא מרצונכם, לצורך תיאום שיחת היכרות עם עו״ד זיוית כהן. ללא הפרטים לא ניתן לשלוח פנייה בטופס; אפשר לפנות בטלפון <a href={contact.tel}><bdi>{contact.phone}</bdi></a>. הפרטים יועברו באמצעות Cloudflare ו־Google Gmail לצורך טיפול בפנייה. לזכויות עיון ותיקון ולפרטי קשר נוספים ראו <a href="/privacy">מדיניות הפרטיות</a>. אין למסור מידע משפטי או פיננסי רגיש.</small>
     <button type="submit" class="btn btn-navy" disabled>חזרו אליי</button>
   </fieldset>
-  <small id="contact-form-note">הפרטים ישמשו ליצירת קשר. אין לצרף מידע משפטי או פיננסי רגיש.</small>
   <p id="contact-status" role="status" aria-live="polite">טוען את אימות האבטחה…</p>
   <noscript><small>הטופס דורש JavaScript. ניתן לפנות בטלפון או ב־WhatsApp.</small></noscript>
 </form>

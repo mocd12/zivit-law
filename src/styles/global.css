@@ -155,3 +155,19 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
 @media(max-width:720px){
   .hero .portrait.has-photo{min-height:0;aspect-ratio:4/3}
 }
+
+/* Secondary policy pages — same brand, narrow readable measure. */
+.policy-page{max-width:850px;padding-block:56px 72px;min-height:55vh}
+.policy-page h1{font-size:clamp(36px,5vw,58px);color:var(--navy);margin-bottom:24px}
+.policy-page h2{font-size:clamp(23px,3vw,31px);letter-spacing:normal;line-height:1.3;color:var(--navy);margin-bottom:13px}
+.policy-page section{margin-block:32px}
+.policy-page p{margin-bottom:14px;line-height:1.8}
+.policy-page .policy-intro{font-size:19px}
+.policy-page .policy-note{border-inline-start:3px solid #92703a;padding:12px 16px;background:#eee9dd;color:var(--navy);font-size:15px}
+.policy-page a,.contact-accessibility-link,.footer-policy-links a,.contact #contact-form-note a{text-decoration:underline;text-underline-offset:3px}
+.policy-page a{color:var(--navy)}
+.footer-policy-links{display:flex;flex-wrap:wrap;gap:8px 20px}
+.footer-policy-links a{display:inline-flex;min-height:44px;align-items:center}
+.contact-accessibility-link{display:inline-flex;align-items:center;min-height:44px;color:#fff}
+.policy-nav .btn{flex-shrink:0}
+@media(max-width:720px){.policy-page{padding-block:36px 48px}.policy-page section{margin-block:26px}.policy-nav .logo{max-width:145px}}

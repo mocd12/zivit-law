@@ -41,7 +41,7 @@ export function validateProductionCandidateConfig(config) {
 // Candidate release inventory is deliberate: any new asset or page requires
 // review, to prevent publishing local files accidentally copied from public/.
 const CANDIDATE_FILES = [
-  '404.html', '_headers', 'brand/favicon.svg', 'brand/logo-dark.svg',
+  '404.html', 'privacy/index.html', 'accessibility/index.html', '_headers', 'brand/favicon.svg', 'brand/logo-dark.svg',
   'brand/logo-light.svg', 'brand/monogram.svg', 'brand/social-share.png',
   'images/zivit-hero-640.webp', 'images/zivit-hero-1120.webp',
   'images/zivit-portrait-480.webp', 'images/zivit-portrait-960.webp', 'index.html', 'robots.txt', 'scripts/contact-form.js',

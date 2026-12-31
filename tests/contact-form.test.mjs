@@ -28,6 +28,9 @@ test('opt-in synthetic build includes form and narrow Turnstile CSP, no indexing
     const headers = readFileSync(join(dir,'_headers'),'utf8');
     assert.match(html,/data-contact-sitekey="0xSyntheticPublicKeyForTests"/);
     assert.match(html,/<fieldset disabled/);
+    assert.match(html,/id="contact-form-note"/);
+    assert.match(html,/href="\/privacy"/);
+    assert.ok(html.indexOf('id="contact-form-note"') < html.indexOf('type="submit"'));
     assert.match(html,/src="\/scripts\/contact-form.js"/);
     assert.match(headers,/script-src [^;]*https:\/\/challenges\.cloudflare\.com/);
     assert.match(headers,/frame-src https:\/\/challenges\.cloudflare\.com/);
