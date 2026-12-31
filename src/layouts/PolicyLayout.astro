@@ -1,0 +1,24 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import logoLight from '../../public/brand/logo-light.svg?raw';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+<BaseLayout title={title + ' | זיוית כהן'} description={description}>
+  <a class="skip" href="#top">דילוג לתוכן</a>
+  <p class="preview-banner">סביבת בדיקה · טיוטה לעיון, טרם אושרה לפרסום</p>
+  <header class="header">
+    <div class="wrap nav policy-nav">
+      <a class="brand-link" href="/" aria-label="זיוית כהן, דף הבית">
+        <span class="logo logo-light" aria-hidden="true" set:html={logoLight} />
+      </a>
+      <a class="btn btn-gold" href="/">חזרה לדף הבית</a>
+    </div>
+  </header>
+  <main class="wrap policy-page" id="top" tabindex="-1">
+    <h1>{title}</h1>
+    <slot />
+  </main>
+  <SiteFooter />
+</BaseLayout>
