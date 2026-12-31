@@ -1,0 +1,26 @@
+
+:root{--navy:#082449;--gold:#cca153;--cream:#f7f6f2;--ink:#142b45;--muted:#546170;--line:#e4e7eb;--radius:19px}
+*{box-sizing:border-box}body{margin:0;background:#edf0f2;color:var(--navy);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:16px;font-weight:400;line-height:1.45}
+
+.card{background:white;border:1px solid #d9dee4;border-radius:28px;box-shadow:0 14px 35px #0824490b;overflow:hidden;min-width:0;min-height:646px;display:flex;flex-direction:column}.topline{display:flex;justify-content:space-between;align-items:center;padding:22px 24px 0;gap:10px}.logo{display:block;width:142px;max-width:56%;height:auto}.share{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;line-height:1;color:var(--muted);font-size:12px;white-space:nowrap}.share svg{width:18px;height:18px;flex:none}.portrait{display:block;object-fit:cover;object-position:center;border-radius:var(--radius);aspect-ratio:1;flex:none}.identity h1{font-size:29px;line-height:1.2;letter-spacing:-.8px;font-weight:650;margin:0;color:var(--navy)}.identity p{font-size:15px;line-height:1.5;color:var(--muted);margin:6px 0 0}.cardbody{padding:0 24px 18px;margin-top:auto}.save{min-height:54px;display:flex;justify-content:center;align-items:center;gap:10px;background:var(--navy);color:white;font-size:15px;font-weight:600;border-radius:var(--radius);line-height:1.2}.save svg{width:22px;height:22px;flex:none}.rows{margin-top:16px}.row{display:flex;align-items:center;min-height:62px;gap:13px;border-bottom:1px solid var(--line);padding:9px 0}.row:last-child{border:0}.ico{color:var(--navy);width:23px;height:23px;display:grid;place-items:center;flex:none}.ico svg{width:21px;height:21px}.details{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}.type{font-size:11px;color:var(--muted);line-height:1.3}.value{font-size:15px;font-weight:550;color:var(--ink);line-height:1.35;overflow-wrap:anywhere}.value[dir=ltr]{unicode-bidi:isolate}.arrow{color:#8491a0;width:16px;height:16px;flex:none}.arrow svg{width:16px;height:16px}
+.m1 .profile{padding:26px 20px 27px;text-align:center}.m1 .portrait{width:162px;margin:0 auto 19px}.m1 .identity h1{font-size:30px}.m1 .cardbody{padding-bottom:17px}
+
+body{min-height:100svh;display:grid;place-items:center;padding:24px 14px;background:#edf0f2}
+main{width:100%;max-width:414px;margin:0;padding:0}
+.card{min-height:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.share{background:none;border:0;border-radius:12px}
+.share[hidden]{display:none}
+.save,.row,.share{transition:background-color .15s,color .15s}
+.save:hover{background:#17385c}
+.row:hover{background:#f7f8fa}
+.share:hover{background:#f0f3f5}
+:focus-visible{outline:2px solid #987333;outline-offset:3px}
+#share-status{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#share-status.visible{position:static;width:auto;height:auto;clip-path:none;white-space:normal;text-align:center;color:var(--muted);font-size:13px;margin:8px 0 0}
+@media(max-width:450px){body{padding:12px 10px;place-items:start center}.topline{padding:18px 22px 0}.cardbody{padding-inline:22px}.m1 .profile{padding:24px 20px}.card{border-radius:24px}}
+@media(max-width:350px){.topline,.cardbody{padding-inline:16px}.value{font-size:13px}.m1 .identity h1{font-size:26px}.m1 .portrait{width:148px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.portrait{height:auto}

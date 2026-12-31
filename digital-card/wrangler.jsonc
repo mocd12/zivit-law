@@ -1,0 +1,16 @@
+{
+  "name": "zivit-law-card",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "card.zivitlaw.co.il",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "none"
+  }
+}
