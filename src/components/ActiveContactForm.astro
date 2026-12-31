@@ -19,8 +19,10 @@ import { contact } from '../content/site';
       <input id="contact-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="050-0000000" required maxlength="32" />
     </div>
     <div hidden aria-hidden="true"><label for="contact-website">אתר</label><input id="contact-website" name="website" tabindex="-1" autocomplete="off" /></div>
-    <div id="contact-turnstile"></div>
-    <small id="contact-form-note">מסירת השם והטלפון היא מרצונכם, לצורך תיאום שיחת היכרות עם עו״ד זיוית כהן. ללא הפרטים לא ניתן לשלוח פנייה בטופס; אפשר לפנות בטלפון <a href={contact.tel}><bdi>{contact.phone}</bdi></a>. הפרטים יועברו באמצעות Cloudflare ו־Google Gmail לצורך טיפול בפנייה. לזכויות עיון ותיקון ולפרטי קשר נוספים ראו <a href="/privacy">מדיניות הפרטיות</a>. אין למסור מידע משפטי או פיננסי רגיש.</small>
+    <div class="contact-verification">
+      <div id="contact-turnstile"></div>
+      <small id="contact-form-note">מסירת השם והטלפון היא מרצונכם, לצורך תיאום שיחת היכרות עם עו״ד זיוית כהן. ללא הפרטים לא ניתן לשלוח פנייה בטופס; אפשר לפנות בטלפון <a href={contact.tel}><bdi>{contact.phone}</bdi></a>. הפרטים יועברו באמצעות Cloudflare ו־Google Gmail לצורך טיפול בפנייה. לזכויות עיון ותיקון ולפרטי קשר נוספים ראו <a href="/privacy">מדיניות הפרטיות</a>. אין למסור מידע משפטי או פיננסי רגיש.</small>
+    </div>
     <button type="submit" class="btn btn-navy" disabled>חזרו אליי</button>
   </fieldset>
   <p id="contact-status" role="status" aria-live="polite">יש להמתין לאימות האבטחה לפני השליחה.</p>
