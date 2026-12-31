@@ -1,13 +1,13 @@
 # Zivit Law — two environments
 
-Decision approved 31 December 2026. This document describes the target architecture, not a completed Cloudflare migration or a launch approval.
+Decision approved 31 December 2026. Staging migration completed and verified; production remains planned and not authorized.
 
 | Property | Staging | Production |
 | --- | --- | --- |
 | Worker | zivit-law (existing) | zivit-law-production (not provisioned) |
-| Git branch after migration | staging | main |
+| Git branch | staging | main |
 | Hostname | zivit-law.zivit-law.workers.dev | zivitlaw.co.il (canonical, after approval) |
-| Access | named authorized users through Cloudflare Access (planned) | public only after release approval |
+| Access | public noindex for static preview; access control deferred until contact integration | public only after release approval |
 | Indexing | always noindex | indexable only in approved release |
 | Contact | disabled now; fictional data only during protected testing | verified real delivery only after approval |
 | Runtime secrets/bindings | separate, when introduced | separate, when introduced |
@@ -17,12 +17,12 @@ There is no persistent third environment. A production candidate is a non-indexa
 
 ## Migration without changing the current site
 
-Current Cloudflare Git integration still points at main. Until its branch setting is changed and verified, no merge to main is permitted.
+Cloudflare Git integration was switched to staging and verified through live PR #1 and PR #2 deployments. Main remains unchanged and reserved for an approved release.
 
-1. Completed: staging was created at main SHA 0717617c0509e24852039387298330b7fd622cb1 and verified identical. Draft PR #1 was retargeted to staging; the historical preproduction-dev branch is only a development branch, not a third environment. Existing preview builds were disabled by the operator; do not re-enable them. No merge or main change.
-2. In Cloudflare Workers & Pages → zivit-law → Settings → Builds → Production, change **Production branch** from main to staging. This is Cloudflare's label for the deployed branch of that Worker; the Worker remains our staging environment. Keep root "/", build "npm run build", deploy "npx wrangler deploy", the existing scoped build token, and no additional build variables/secrets. Leave preview branch builds disabled. If switching triggers a deployment, it is the same starting commit. Verify its build, URL, noindex and disabled form before any new merge.
-3. Require passing PR validation and protect main and staging from direct pushes where supported. Use PRs from feature branches to staging, then a release PR from staging to main. The CI job rejects other sources for a main PR; it does not itself prevent someone from merging or pushing unless branch rules require it. If branch protections cannot be configured, enforce the release gate manually. Do not merge the draft until CI passes and the operator approves the transition.
-4. Configure Cloudflare Access only on zivit-law, allowing explicitly approved email addresses; use All traffic for this Worker, not Protect all Workers. Verify logged-out requests are denied/challenged and authorized users can reach the site. Before contact testing, verify every reachable staging hostname is covered. Noindex is not access control.
+1. Completed: staging was created from main. PR #1 and PR #2 merged into staging only; existing preview builds are disabled. The historical preproduction-dev branch is only a development branch, not a third environment.
+2. Completed: in Cloudflare Workers & Pages → zivit-law → Settings → Builds → Production, the **Production branch** was changed from main to staging. This is Cloudflare's label for the deployed branch of that Worker; the Worker remains our staging environment. Keep root "/", build "npm run build", deploy "npx wrangler deploy", the existing scoped build token, and no additional build variables/secrets. Leave preview branch builds disabled. Live staging deployment and disabled form were verified.
+3. Branch rules for main and staging were configured by the operator; verify passing required CI before every merge. Use PRs from feature branches to staging, then a release PR from staging to main. The CI job rejects other sources for a main PR; it does not itself prevent someone from merging or pushing unless branch rules require it. If branch protections cannot be configured, enforce the release gate manually. Batch reviewed changes into a single ready PR where feasible, avoiding duplicate CI runs from draft transitions.
+4. Cloudflare Access setup is deferred while staging is static and the form is disabled. Before any real mail integration, decide on a controlled test method (Access or an equivalent reviewed restriction), use fictional data, and verify unauthenticated requests cannot submit test leads. Noindex is not access control. Never protect production or all account Workers for this staging-only purpose.
 5. Keep production deployment manual and separate from staging. Do not connect a production build trigger to main until a dedicated, reviewed production release configuration exists and release authorization is implemented. Never point staging's default config at the production artifact.
 
 ## Local and CI: production candidate (no deployment)

@@ -21,29 +21,29 @@ Copy lives in `src/content/site.ts`; the page and reusable components live in
 `src/pages`, `src/components`, and `src/layouts`. Styles and static assets are
 separate. No analytics, external scripts, custom fonts or backend are enabled. Dormant contact Worker code is included but not referenced by the current Wrangler configuration.
 
-## Cloudflare Workers Builds — currently deployed (transition pending)
+## Cloudflare Workers Builds — deployed staging
 
 | Setting | Value |
 |---|---|
 | Worker name | zivit-law |
-| Production branch | main |
+| Production branch (Cloudflare label) | staging |
 | Root directory | repository root |
 | Node build variable | NODE_VERSION=24 |
 | Build command | npm run build |
 | Deploy command | npx wrangler deploy |
 
 Wrangler serves `dist/` as static assets. A failed staging build deletes dist and exits nonzero; the default Cloudflare build cannot produce an indexable artifact. Do not bypass the configured build command. The existing GitHub integration
-deploys when main changes. The repository is public; never commit secrets,
+deploys when staging changes. The repository is public; never commit secrets,
 customer records or personal documents.
 
 The default build remains non-indexable (HTML and HTTP noindex); robots.txt allows crawling so crawlers can see noindex. This is **not access control**. See [REVIEW_FIXES.md](REVIEW_FIXES.md) for validation and remaining launch gates, and [SEO_SETUP.md](SEO_SETUP.md) for the separate, explicit production build and launch checks. Before launch: approve all text and assets, configure secure server-side form delivery, complete privacy/accessibility
 review, connect a custom domain, and test all features on desktop and mobile.
 
-## Approved two-environment model (transition pending)
-- [Deployment architecture and migration](docs/DEPLOYMENT_ARCHITECTURE.md) — staging branch → protected staging Worker; main → production Worker after manual release approval. The production candidate is a local/CI build artifact, not a third environment.
-- Until staging branch selection is changed in Cloudflare and verified, do not merge to main. No production deployment workflow is enabled.
+## Approved two-environment model
+- [Deployment architecture and migration](docs/DEPLOYMENT_ARCHITECTURE.md) — staging branch → public noindex staging Worker (contact off); main → production Worker after manual release approval. The production candidate is a local/CI build artifact, not a third environment.
+- Staging branch selection has been verified by successive live updates. Do not merge to main until release approval. No production deployment workflow is enabled. Staging access control is deferred while contact is off.
 
-## Launch preparation (not deployed)
+## Launch preparation
 - [Launch checklist](docs/LAUNCH_CHECKLIST.md) — pre-domain, custom-domain integration, and launch gates.
-- [Privacy/accessibility drafts](docs/PRIVACY_ACCESSIBILITY_DRAFT.md) — review only; not website pages or an accessibility certification.
-- The staging build also runs targeted static quality and raw asset size checks. Browser performance, responsive layout and assistive-technology testing remain separate manual gates.
+- [Privacy/accessibility drafts](docs/PRIVACY_ACCESSIBILITY_DRAFT.md) — draft pages are served at /privacy and /accessibility in staging only; not an accessibility certification.
+- The staging build also runs targeted static quality and raw asset size checks. Lab browser results are recorded in docs/QA_RESULTS.md; real-device and assistive-technology testing remain separate manual gates.

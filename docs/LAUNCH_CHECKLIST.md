@@ -21,14 +21,14 @@
 - [x] החלטה ארכיטקטונית: שתי סביבות בלבד — Staging ו-Production. בדיקת production candidate היא Build מקומי/CI ולא סביבה שלישית.
 - [x] הדומיין נרכש ושרתי השם של Cloudflare הוזנו אצל הרשם לפי דיווח המשתמש; סטטוס Active עדיין לא אומת.
 - [x] נוצר ענף staging זהה ל-main; Draft PR הפיתוח הופנה ל-staging.
-- [ ] מעבר מבוקר: לשנות ב-Worker הקיים את Production branch ל-staging; לוודא שהפריסה תקינה ו-preview builds מושבתים. עד אז אין למזג ל-main.
-- [ ] CI תקין לכל PR; להגדיר הגנה על main ו-staging, ללא push ישיר, ולדרוש בדיקה לפני מיזוג (אם נתמך בחשבון). PR ל-main רק מ-staging באותו מאגר. אין להפעיל טופס או אינדוקס במיזוג תשתית בלבד.
+- [x] ענף הפריסה של ה-Worker הקיים שונה ל-staging; הפריסות של PR #1 ו-#2 אומתו באתר החי. main לא שונה; preview builds מושבתים לפי הגדרת המפעיל.
+- [x] הגנות ענפים ו-CI הוגדרו לפי דיווח המפעיל; PR #1 ו-#2 עברו CI ומוזגו ל-staging בלבד. להמשיך לדרוש CI לפני כל מיזוג; PR ל-main רק מ-staging באותו מאגר ורק לאחר אישור השקה.
 
 ## ב. אחרי רכישת דומיין — בדיקות בסביבת Staging מוגנת
 
 - [ ] אימות בעלות/רישום דומיין, DNS Cloudflare, HTTPS פעיל, hostname ראשי ו-redirect מהחלופה לאחר אישור. אין לשנות MX קיים ללא בדיקה.
 - [ ] Cloudflare Email Sending: onboarding של דומיין השולח, בדיקת SPF/DKIM/DMARC ותאימות Gmail; יעד קבוע ומאומת בלבד. לא נדרש שירות בתשלום אם מגבלות המסלול החינמי מתאימות.
-- [ ] Worker קיים ל-staging ו-Worker נפרד אחד ל-production. להגביל Staging בלבד באמצעות Cloudflare Access לפני בדיקת טופס עם פרטים פיקטיביים; לא להגן על כל ה-Workers בחשבון.
+- [ ] Worker קיים ל-staging ו-Worker נפרד ל-production. הגנת Access נדחתה כל עוד האתר סטטי והטופס כבוי. לפני בדיקת שליחת מייל, לאשר הגבלה מבוקרת של הטופס/סביבת הבדיקה ולהשתמש בפרטים פיקטיביים בלבד; לא להגן על כל ה-Workers בחשבון.
 - [ ] לבדוק מועמד Production עם `npm run verify:production-candidate` ללא פריסה, דומיין, אינדוקס או טופס. לאחר בדיקות ואישור, להכין config ייעודי לשחרור מ-main; לפרוס ידנית בלבד בשלב הראשון.
 - [ ] Turnstile widget נפרד לכל סביבה, מוגבל ל-hostname שלה; סוד נפרד ב-runtime Secrets, Site Key ציבורי. `CONTACT_ENABLED=false` עד בדיקה; binding EMAIL עם allowlist לשולח/מקבל, rate-limit namespace נפרד, ASSETS ו-run_worker_first ל-API. אין debug logging עם נתוני פנייה.
 - [ ] בדיקת הגדרות Cloudflare/Gmail (MFA, גישות, שמירה ומחיקה, היכן מעובד המידע, logs וספקים). קישור למסמך פרטיות מאושר והודעת יידוע לפני שליחה. אין להעביר מספרי טלפון או מידע על חובות לכלי פרסום.
