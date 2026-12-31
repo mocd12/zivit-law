@@ -12,6 +12,10 @@
   const setStatus = message => { status.textContent = message; };
   setStatus('טוען את אימות האבטחה…');
   const update = () => { button.disabled = busy || accepted || !token; };
+  // Editing does not need a challenge token; actual submission always does.
+  // Without this local script the HTML remains disabled (no-JS fail closed).
+  fields.disabled = false;
+  update();
   const reset = () => {
     token = '';
     update();
@@ -60,28 +64,36 @@
       if (!accepted) reset(); else update();
     }
   });
-  const unavailable = () => { token = ''; update(); if (!busy && !accepted) setStatus('האימות אינו זמין. ניתן לפנות בטלפון או ב־WhatsApp.'); };
-  const script = document.createElement('script');
-  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-  script.async = true;
-  script.addEventListener('error', unavailable);
-  script.addEventListener('load', () => {
+  let rendered = false;
+  let loadingTimer;
+  const unavailable = () => {
+    clearTimeout(loadingTimer);
+    token = ''; update();
+    if (!busy && !accepted) setStatus('האימות אינו זמין. ניתן לפנות בטלפון או ב־WhatsApp.');
+  };
+  // Turnstile calls this named function when its API is ready. A script element
+  // load event alone can occur while the API is still initializing.
+  window.zivitTurnstileLoaded = () => {
+    if (rendered) return;
+    clearTimeout(loadingTimer);
     try {
-      if (!window.turnstile) { unavailable(); return; }
-      window.turnstile.ready(() => {
-        try {
-          fields.disabled = false;
-          widgetId = window.turnstile.render('#contact-turnstile', {
-            sitekey: form.dataset.contactSitekey, action: 'contact', size: 'flexible',
-            'response-field': false,
-            callback: value => { token = value; update(); if (!busy && !accepted && status.textContent.includes('טוען')) setStatus(''); },
-            'expired-callback': () => { token = ''; update(); if (!busy && !accepted) setStatus('תוקף האימות פג. יש להמתין לאימות חוזר.'); },
-            'error-callback': unavailable,
-            'timeout-callback': unavailable,
-          });
-        } catch { fields.disabled = true; unavailable(); }
+      if (typeof window.turnstile?.render !== 'function') { unavailable(); return; }
+      rendered = true;
+      setStatus('טוען את אימות האבטחה…');
+      widgetId = window.turnstile.render('#contact-turnstile', {
+        sitekey: form.dataset.contactSitekey, action: 'contact', size: 'flexible',
+        'response-field': false,
+        callback: value => { token = value; update(); if (!busy && !accepted && /טוען את אימות|תוקף האימות פג|האימות אינו זמין/.test(status.textContent)) setStatus(''); },
+        'expired-callback': () => { token = ''; update(); if (!busy && !accepted) setStatus('תוקף האימות פג. יש להמתין לאימות חוזר.'); },
+        'error-callback': unavailable,
+        'timeout-callback': unavailable,
       });
     } catch { unavailable(); }
-  });
+  };
+  const script = document.createElement('script');
+  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=zivitTurnstileLoaded';
+  script.async = true;
+  script.addEventListener('error', unavailable);
+  loadingTimer = setTimeout(unavailable, 15000);
   document.head.append(script);
 })();

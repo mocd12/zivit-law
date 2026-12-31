@@ -60,3 +60,7 @@ All 41 automated tests passed, including confirmation that the paid-meeting note
 ## Live staging integration candidate — 31 December 2026
 
 Local build passed (44 tests, zero Astro errors/warnings) and actual staging config/assets bundled under Wrangler dry-run. The test accepts only one fixed synthetic name/phone, closes automatically at 12:30 Israel time, retains noindex, turns off alternate Worker URLs, and marks test messages. The public staging access exception was requested by the user; no IP allowlist or Zero Trust. Actual provider acceptance and delivery remain to be verified after deployment; no genuine client data was submitted.
+
+### Turnstile initialization fix — 31 December 2026
+
+Live staging showed disabled fields and an unavailable challenge, with a provider warning about calling ready before API initialization; the operator reproduced the disabled fields. Changed to the documented named onload callback and made input editing independent of challenge loading, while submit remains disabled until a token and server-side verification. The no-JS HTML remains disabled. All 45 automated tests and 12 intercepted Chromium scenarios passed, including delayed initialization, script failure with editable inputs and blocked submission, no JS, rejection and duplicate protection. Real Turnstile and Gmail delivery still require live verification.
