@@ -1,3 +1,15 @@
+# Contact intake — current production and staging
+
+Updated 2026-12-31. Production form deployed; operator reported successful email receipt in office Gmail, and staging synthetic test previously succeeded. See [project status](../docs/PROJECT_STATUS.md), [open items](../docs/OPEN_ITEMS.md) and [release runbook](../docs/RELEASE_RUNBOOK.md).
+
+- Production Worker zivit-law-production uses the apex origin, separate production Turnstile public key and runtime secret, restricted Cloudflare Email Sending destination, runtime-specific rate limiter, and approved release artifact. Do not store runtime secrets in build variables, files, git or chat.
+- Staging Worker zivit-law uses separate runtime config and a synthetic-only integration test window with cutoff 2026-12-31T10:30:00Z. After cutoff it is intended to reject contact submissions; UI/runtime alignment is OPS-03. Never allow real inquiries in staging; no new test window without approval.
+- No CRM/database/WhatsApp form notification. Name and phone only, same-origin JSON POST; no client-supplied recipient, subject, sender; no application logging of form data. Use direct contact fallback on failure.
+- When changing intake, run relevant mocked tests and targeted candidate checks; verify one fictional real submission on approved release and observe inbox receipt. Do not automatically retry a send with uncertain delivery. The previous test does not prove future delivery; do not retest for Markdown alone.
+- Current executable config and code are authoritative. The historical API contract and safety notes below are preserved for reference; prior inactive-form and domain prerequisites are superseded by launch. Do not deploy the illustrative configuration below.
+
+## Historical implementation / API contract (prelaunch)
+
 # Contact intake — development foundation (not active)
 
 One recipient only: `zivit.law@gmail.com`. No WhatsApp notifications, no CRM, no database, no external mail API key. Current public A3 continues to show a disabled form. The files in this branch do not alter the active Wrangler configuration.
