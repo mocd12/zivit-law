@@ -1,52 +1,13 @@
-# Zivit Law — שער מוכנות להשקה
+# Zivit Law — launch evidence and future release checklist
 
-מצב ל-31.12.2026 | מסמך עבודה, לא אישור משפטי ולא אישור העלאה לאוויר.
+Updated 2026-12-31. Initial production release was successful per GitHub workflow records and operator confirmation of form delivery.
 
-## א. הכנה להשקה
+- [x] Domain purchased, nameservers propagated and zone activated (operator).
+- [x] Two-environment deployment architecture and production exact-SHA workflow prepared.
+- [x] Initial staging synthetic contact and production contact email received (operator).
+- [x] Initial design/copy iterations and mobile design approved; code review and lab QA recorded historically.
+- [x] Initial production deploy workflow succeeded: [run 52971865978](https://github.com/mocd12/zivit-law/actions/runs/52971865978).
 
-- [x] אתר סטטי, GitHub/Cloudflare; noindex והטופס מושבתים בסביבת הבדיקה.
-- [x] מימוש API וטופס בצד לקוח בענף contact-ui-dev; בדיקות יחידה מדומות, לא מסירה אמיתית.
-- [x] כתובת Gmail אומתה ומפתח Turnstile staging הוגדר לפי דיווח המשתמש; סוד הוגדר בממשק Cloudflare (לא אומת על ידינו).
-- [x] מניעת race בין בדיקות Astro: הרצת קובצי הבדיקות בסדר טורי, כי `.astro/.prerender` משותף גם כשה-output מבודד.
-- [x] בדיקות סטטיות: RTL, כותרת ראשית, IDs, הפניות נגישות, labels, קישורים פנימיים, alt ומידות תמונות, נכסים מקומיים, מגבלות משקל. לא תחליף לדפדפן או לטופס בדיקת נגישות.
-- [x] החלטות לגבי שמירת פניות, הגבלת מידע ואיש קשר לפרטיות ונגישות; טיוטות עמודים ויידוע נלווים הוכנו.
-- [ ] אישור זיוית לנוסחים הסופיים ובדיקת החובות המשפטיות בפועל, כולל התאמת ספקים. ראה `PRIVACY_ACCESSIBILITY_DRAFT.md`.
-- [x] התקבלו שתי תמונות לשימוש באתר והוכנו גרסאות WebP מותאמות; בתמונה הראשית סביבת העבודה מסומנת להמחשה.
-- [ ] אישור זיוית לשילוב התמונות, לחיתוכים ולפרסום; בדיקת alt, תצוגה והיעדר מידע לקוחות בתמונה.
-- [ ] בדיקה ידנית של תוכן באתר, במיוחד הגדרות השירות, FAQ והצהרות ביחס לתוצאות ההליך.
-- [ ] בדיקת דפדפן אמיתית: Safari iOS, Chrome Android, מחשב Chrome/Safari/Firefox לפי זמינות; 320, 375, 390, 430, 768, 1024, 1440 CSS px; 200% zoom ו-reflow ב-320px.
-- [ ] בדיקות נגישות: מקלדת, focus, escape/menu, קישור דילוג, VoiceOver/NVDA, ניגודיות בפועל, reduced motion, FAQ, מצבי שגיאה/הצלחה, ללא JS. אין להצהיר על תקן מלא לפני בדיקה מתועדת; לעיין בטופס הנציבות.
-- [x] Lighthouse: mobile ו-desktop, שלוש הרצות ורישום חציון (QA_RESULTS.md); יעד תכנון LCP ≤2.5s, CLS ≤0.1, INP ≤200ms בנתוני שטח כאשר יהיו (אין כרגע נתוני שטח). אלו יעדים, לא מדידה בפועל. לא להוסיף אנליטיקה כדי לבצע בדיקת מעבדה.
-- [ ] סקירת npm audit מחדש, ללא שדרוג גרסה ראשית אוטומטי. בדיקה ב-31.12.2026 זיהתה 5 high ו-3 moderate; עדכון נקודתי של ws ל-8.23.4 דרך override ל-miniflare הוריד את התוצאה ל-2 high ו-3 moderate (0 critical) בשרשרת Astro/SVGO/css-select/css-what/domutils. נדרש מעקב והכרעה לגבי השרשרת שנותרה לפני השקה; לא בוצע שינוי גרסה ראשית.
-- [x] החלטה ארכיטקטונית: שתי סביבות בלבד — Staging ו-Production. בדיקת production candidate היא Build מקומי/CI ולא סביבה שלישית.
-- [x] הדומיין נרכש ושרתי השם של Cloudflare הוזנו אצל הרשם לפי דיווח המשתמש; סטטוס Active אומת בצילום מסך; כתובת Staging החדשה אומתה בדפדפן.
-- [x] נוצר ענף staging זהה ל-main; Draft PR הפיתוח הופנה ל-staging.
-- [x] ענף הפריסה של ה-Worker הקיים שונה ל-staging; הפריסות של PR #1–#3 אומתו באתר החי. main לא שונה; preview builds מושבתים לפי הגדרת המפעיל.
-- [x] הגנות ענפים ו-CI הוגדרו לפי דיווח המפעיל; PR #1–#3 עברו CI ומוזגו ל-staging בלבד. להמשיך לדרוש CI לפני כל מיזוג; PR ל-main רק מ-staging באותו מאגר ורק לאחר אישור השקה.
+The remaining tasks (desktop/device acceptance, legal and privacy/accessibility approval, staging cutoff, release evidence, SEO/indexation, maintenance) are tracked in [OPEN_ITEMS.md](OPEN_ITEMS.md). This list is not an assertion that all prelaunch checklist items were individually completed or independently reverified. Historical checklist remains available in Git history at f753a106e07159cf103341e389d059c409bdad3f.
 
-## ב. אחרי רכישת דומיין — בדיקות בסביבת Staging מוגנת
-
-- [ ] אימות בעלות/רישום דומיין, DNS Cloudflare, HTTPS פעיל, hostname ראשי ו-redirect מהחלופה לאחר אישור. אין לשנות MX קיים ללא בדיקה.
-- [x] לפי דיווח המפעיל בוצע Cloudflare Email Sending: onboarding של דומיין השולח, בדיקת SPF/DKIM/DMARC ותאימות Gmail; יעד קבוע ומאומת בלבד. לא נדרש שירות בתשלום אם מגבלות המסלול החינמי מתאימות.
-- [ ] Worker קיים ל-staging ו-Worker נפרד ל-production. הגנת Access נדחתה כל עוד האתר סטטי והטופס כבוי. לפני בדיקת שליחת מייל, לאשר הגבלה מבוקרת של הטופס/סביבת הבדיקה ולהשתמש בפרטים פיקטיביים בלבד; לא להגן על כל ה-Workers בחשבון.
-- [x] מועמד Production עבר בדיקות מקומיות ו-CI עם `npm run verify:production-candidate` ללא פריסה, דומיין, אינדוקס או טופס.
-- [x] מועמד Contact מבודד: `npm run verify:contact-candidate`, dry-run עם נתונים פיקטיביים ו-12 תרחישי דפדפן מדומים. אינו הוכחה למסירת מייל בפועל.
-- [ ] פקודת הפקת config ייעודי לשחרור מ-main הוכנה (`npm run build:approved-release`); הרצה אמיתית עם קלטי Production, בדיקת מסירה ואישור עדיין נדרשות. לפרוס ידנית בלבד לפי RELEASE_RUNBOOK.md.
-- [ ] Turnstile widget נפרד לכל סביבה, מוגבל ל-hostname שלה; סוד נפרד ב-runtime Secrets, Site Key ציבורי. `CONTACT_ENABLED=false` עד בדיקה; binding EMAIL עם allowlist לשולח/מקבל, rate-limit namespace נפרד, ASSETS ו-run_worker_first ל-API. אין debug logging עם נתוני פנייה.
-- [ ] בדיקת הגדרות Cloudflare/Gmail (MFA, גישות, שמירה ומחיקה, היכן מעובד המידע, logs וספקים). קישור למסמך פרטיות מאושר והודעת יידוע לפני שליחה. אין להעביר מספרי טלפון או מידע על חובות לכלי פרסום.
-- [ ] בנייה ייעודית `dist-contact` עם `SITE_INDEXABLE=false`, בדיקת HTML/noindex/headers/CSP, ללא sitemap. הגדרת build/deploy ייעודית ומפורשת; `npm run build:raw` אינו מסלול פריסה מאושר.
-- [ ] בדיקת טופס ב-Staging תחת גישה מוגבלת ומבוקרת, עם נתוני בדיקה פיקטיביים בלבד: token תקף/פג, שגיאות, rate limit, כפילות, no-JS, הקלדה במובייל, מקלדת וקורא מסך. אימות מייל שהתקבל בפועל אצל זיוית (גם תיקיית spam); קבלת provider אינה הוכחת מסירה. אין להציג הצלחה כאשר התוצאה אינה ודאית.
-- [ ] בדיקות רשת: HTTP status, TLS, נכסים, API POST, 404, redirects, security headers, noindex, console errors, ניתוק ספקים; rollback ל-version קודם או השבתת CONTACT_ENABLED במקרה כשל.
-
-## ג. אישור השקה מפורש
-
-- [ ] זיוית מאשרת תוכן, פורטרט, פרטי משרד, מדיניות, נגישות; בדיקות ידניות/טכניות הושלמו או חריגים אושרו.
-- [x] תצוגת שחרור מקומית ללא הודעות סביבת בדיקה, כולל נוסח מדיניות מוצע וקישורים נגישים; הכיתוב על משרד להמחשה נשמר.
-- [ ] לאשר את הנוסחים והעיצוב ולוודא שהגרסה הייעודית ל-production אינה כוללת חומר בדיקה.
-- [ ] לאמת deployment config, `SITE_URL` סופי, canonical, sitemap, noindex ב-404, OG, robots, אינדוקס רק לאחר אישור. לעדכן Search Console בעת ההשקה.
-- [ ] בדיקה חיצונית אחרי פריסה, מעקב שגיאות/מסירה ללא נתוני זיהוי בלוגים; לתעד commit/גרסת Worker/rollback.
-- [ ] אנליטיקה, Meta Pixel וקידום ממומן הם פרויקט נפרד לאחר השקה; נדרש review פרטיות חדש לפני שילובם.
-
-- [x] ה־Widget הקיים עודכן ל־staging.zivitlaw.co.il לפי דיווח המפעיל.
-- [x] הוחלט לוותר על הגבלת IP ו־Access למשך בדיקה קצרה בלבד. הטופס מקבל רק ערכי בדיקה קבועים, סוגר שליחה אוטומטית ב־12:30 שעון ישראל ונותר noindex.
-- [ ] אימות מסירה בפועל ב־Gmail ובדיקת תצורת Worker חיה.
+For later releases, use [RELEASE_RUNBOOK.md](RELEASE_RUNBOOK.md) and check only the affected items. Explicit approval before production deploy; no automated browser checks unless requested, no production release for documentation. Never send real personal inquiries as tests.

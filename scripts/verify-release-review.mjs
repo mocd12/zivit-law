@@ -34,7 +34,6 @@ export async function validateReleaseReview(dir,siteKey=releaseReviewSiteKey){
     'property="og:url" content="'+origin+'/"','property="og:image" content="'+origin+'/brand/social-share.png"',
     'data-contact-sitekey="'+siteKey+'"','action="/api/contact"','<fieldset disabled',
     'src="/scripts/contact-form.js"','id="contact-form-note"','שיחה ראשונית ללא עלות',
-    'סביבת העבודה בתמונה להמחשה',
   ];
   for(const value of required)if(!home.includes(value))throw Error('Missing review element: '+value);
   const json=home.match(/<script type="application\/ld\+json">([^<]+)<\/script>/);
@@ -42,7 +41,7 @@ export async function validateReleaseReview(dir,siteKey=releaseReviewSiteKey){
   if(graph?.[0]?.url!==origin+'/' || graph?.[1]?.name!=='זיוית כהן')throw Error('Structured data mismatch');
   const files=await htmlFiles(dir);
   if(files.length!==4)throw Error('Unexpected review pages');
-  const absent=/סביבת בדיקה|גרסת בדיקה|טרם אושרה לפרסום|טיוטה לעיון|טיוטה לבדיקת|פגישת ייעוץ משפטי בתשלום/;
+  const absent=/סביבת בדיקה|גרסת בדיקה|טרם אושרה לפרסום|טיוטה לעיון|טיוטה לבדיקת|פגישת ייעוץ משפטי בתשלום|סביבת העבודה בתמונה להמחשה/;
   for(const file of files){
     const html=await readFile(file,'utf8');
     if(absent.test(html))throw Error('Draft marker in review presentation: '+file);
