@@ -1,3 +1,5 @@
+> **Update — 2027-01-01:** User requested removal of the visible hero image caption. The historical caption decision below is superseded; image rights and professional presentation review remain open.
+>
 > **Status update — 2026-12-31:** Historical prelaunch content review. The initial production release shipped; approval/evidence still outstanding is tracked in [OPEN_ITEMS.md](OPEN_ITEMS.md), particularly UX-03 and LEG-01/03/04. Do not infer final legal or asset approval merely from deployment.
 >
 > The original record below is retained unchanged as historical evidence, not current deployment instructions.

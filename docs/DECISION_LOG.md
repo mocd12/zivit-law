@@ -21,4 +21,6 @@ Consolidated 2026-12-31 from approved conversation decisions and reviewed source
 | D15 | Digital card separate subdomain card.zivitlaw.co.il, design M1, no QR, no website headline; direct contact actions/vCard. | Approved and implemented on separate digital-card branch/Worker; noindex. Final iPhone/action acceptance open. |
 | D16 | Keep main website and future office client-management/signatures system independent. | Scope separation. No client case data, documents or signing infrastructure in this public marketing repo. |
 
+| D17 | Remove the visible illustrative workspace caption from the hero photograph (2027-01-01, user approved). | Keep the photograph and its descriptive alternative text; no new claim or office address. Final professional presentation review remains open. |
+
 Documentation maintenance: use a docs-only branch/PR, defer merge to next normal staging cycle where necessary, avoid production deploy. Historic implementation evidence remains in original commits and QA notes.
